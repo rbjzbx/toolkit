@@ -1,0 +1,958 @@
+Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚ%/*
+ * Copyright (c) 2025 mqxu
+ * toolkit_core is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ */
+/**
+ * æ—¥æœŸå·¥å…·ç±»
+ * æä¾›æ—¥æœŸæ ¼å¼åŒ–ã€ç›¸å¯¹æ—¶é—´è®¡ç®—ã€æ—¶é—´å·®è®¡ç®—ç­‰åŠŸèƒ½
+ *
+ * @author mqxu
+ * @since 2025-11-01
+ * @version 0.1.0
+ */
+export class DateUtils {
+    /**
+     * æ—¥æœŸæ ¼å¼åŒ–
+     * æ”¯æŒå¸¸ç”¨æ—¥æœŸæ ¼å¼å ä½ç¬¦
+     *
+     * @param {Date} date - Date å¯¹è±¡
+     * @param {string} pattern - æ ¼å¼æ¨¡æ¿
+     *   - yyyy: å››ä½å¹´ä»½
+     *   - MM: ä¸¤ä½æœˆä»½ (01-12)
+     *   - dd: ä¸¤ä½æ—¥æœŸ (01-31)
+     *   - HH: 24å°æ—¶åˆ¶å°æ—¶ (00-23)
+     *   - mm: åˆ†é’Ÿ (00-59)
+     *   - ss: ç§’ (00-59)
+     * @returns {string} æ ¼å¼åŒ–åçš„æ—¥æœŸå­—ç¬¦ä¸²
+     *
+     * @example
+    * ```
+     * const date = new Date('2025-11-01 15:30:45');
+     * DateUtils.format(date, 'yyyy-MM-dd HH:mm:ss'); // "2025-11-01 15:30:45"
+     * DateUtils.format(date, 'yyyyå¹´MMæœˆddæ—¥');      // "2025å¹´11æœˆ01æ—¥"
+     * ```
+     */
+    static format(date, pattern = 'yyyy-MM-dd HH:mm:ss') {
+        if (!(date instanceof Date) || isNaN(date.getTime())) {
+            return '';
+        }
+        const year = date.getFullYear();
+        const month = DateUtils.padZero(date.getMonth() + 1);
+        const day = DateUtils.padZero(date.getDate());
+        const hours = DateUtils.padZero(date.getHours());
+        const minutes = DateUtils.padZero(date.getMinutes());
+        const seconds = DateUtils.padZero(date.getSeconds());
+        return pattern
+            .replace(/yyyy/g, year.toString())
+            .replace(/MM/g, month)
+            .replace(/dd/g, day)
+            .replace(/HH/g, hours)
+            .replace(/mm/g, minutes)
+            .replace(/ss/g, seconds);
+    }
+    /**
+     * å°†æ—¶é—´æˆ³è½¬æ¢ä¸º Date å¯¹è±¡
+     *
+     * @param {number} timestamp - æ—¶é—´æˆ³ (æ¯«ç§’)
+     * @returns {Date} Date å¯¹è±¡
+     *
+     * @example
+    * ```
+     * DateUtils.parseTimestamp(1730462400000); // Dateå¯¹è±¡
+     * ```
+     */
+    static parseTimestamp(timestamp) {
+        return new Date(timestamp);
+    }
+    /**
+     * è®¡ç®—ç›¸å¯¹æ—¶é—´ (å¤šä¹…ä¹‹å‰)
+     * ç”¨äºæ˜¾ç¤º "åˆšåˆš"ã€"3åˆ†é’Ÿå‰"ã€"2å°æ—¶å‰"ã€"æ˜¨å¤©"ç­‰
+     *
+     * @param {Date} date - ç›®æ ‡æ—¥æœŸ
+     * @returns {string} ç›¸å¯¹æ—¶é—´æè¿°
+     *
+     * @example
+    * ```
+     * DateUtils.fromNow(new Date(Date.now() - 60000));      // "1åˆ†é’Ÿå‰"
+     * DateUtils.fromNow(new Date(Date.now() - 3600000));    // "1å°æ—¶å‰"
+     * DateUtils.fromNow(new Date(Date.now() - 86400000));   // "1å¤©å‰"
+     * ```
+     */
+    static fromNow(date) {
+        const now = Date.now();
+        const diffMs = now - date.getTime();
+        if (diffMs < 0) {
+            return 'æœªæ¥æ—¶é—´';
+        }
+        const seconds = Math.floor(diffMs / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+        const months = Math.floor(days / 30);
+        const years = Math.floor(days / 365);
+        if (seconds < 60) {
+            return 'åˆšåˆš';
+        }
+        else if (minutes < 60) {
+            return `${minutes}åˆ†é’Ÿå‰`;
+        }
+        else if (hours < 24) {
+            return `${hours}å°æ—¶å‰`;
+        }
+        else if (days === 1) {
+            return 'æ˜¨å¤©';
+        }
+        else if (days < 7) {
+            return `${days}å¤©å‰`;
+        }
+        else if (days < 30) {
+            return `${Math.floor(days / 7)}å‘¨å‰`;
+        }
+        else if (months < 12) {
+            return `${months}ä¸ªæœˆå‰`;
+        }
+        else {
+            return `${years}å¹´å‰`;
+        }
+    }
+    /**
+     * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„å¤©æ•°å·®
+     * ç”¨äºè®¡ç®—è¿ç»­å­¦ä¹ å¤©æ•°ç­‰
+     *
+     * @param {Date} start - å¼€å§‹æ—¥æœŸ
+     * @param {Date} end - ç»“æŸæ—¥æœŸ
+     * @returns {number} å¤©æ•°å·®
+     *
+     * @example
+    * ```
+     * const start = new Date('2025-11-01');
+     * const end = new Date('2025-11-10');
+     * DateUtils.diffDays(start, end); // 9
+     * ```
+     */
+    static diffDays(start, end) {
+        const diffMs = end.getTime() - start.getTime();
+        return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    }
+    /**
+     * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„å°æ—¶å·®
+     *
+     * @param {Date} start - å¼€å§‹æ—¥æœŸ
+     * @param {Date} end - ç»“æŸæ—¥æœŸ
+     * @returns {number} å°æ—¶å·®
+     *
+     * @example
+    * ```
+     * const start = new Date('2025-11-01 10:00:00');
+     * const end = new Date('2025-11-01 15:30:00');
+     * DateUtils.diffHours(start, end); // 5.5
+     * ```
+     */
+    static diffHours(start, end) {
+        const diffMs = end.getTime() - start.getTime();
+        return diffMs / (1000 * 60 * 60);
+    }
+    /**
+     * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„åˆ†é’Ÿå·®
+     *
+     * @param {Date} start - å¼€å§‹æ—¥æœŸ
+     * @param {Date} end - ç»“æŸæ—¥æœŸ
+     * @returns {number} åˆ†é’Ÿå·®
+     *
+     * @example
+    * ```
+     * const start = new Date('2025-11-01 10:00:00');
+     * const end = new Date('2025-11-01 10:30:00');
+     * DateUtils.diffMinutes(start, end); // 30
+     * ```
+     */
+    static diffMinutes(start, end) {
+        const diffMs = end.getTime() - start.getTime();
+        return Math.floor(diffMs / (1000 * 60));
+    }
+    /**
+     * æ ¼å¼åŒ–æ—¶é•¿ (ç§’ â†’ æ—¶:åˆ†:ç§’)
+     * ç”¨äºæ˜¾ç¤ºå­¦ä¹ æ—¶é•¿ç­‰
+     *
+     * @param {number} seconds - æ€»ç§’æ•°
+     * @returns {string} æ ¼å¼åŒ–åçš„æ—¶é•¿å­—ç¬¦ä¸²
+     *
+     * @example
+    * ```
+     * DateUtils.formatDuration(3661); // "01:01:01"
+     * DateUtils.formatDuration(90);   // "00:01:30"
+     * ```
+     */
+    static formatDuration(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return `${DateUtils.padZero(hours)}:${DateUtils.padZero(minutes)}:${DateUtils.padZero(secs)}`;
+    }
+    /**
+     * æ ¼å¼åŒ–æ—¶é•¿ (ç§’ â†’ äººç±»å¯è¯»æ ¼å¼)
+     * ç”¨äºæ˜¾ç¤ºæ€»å­¦ä¹ æ—¶é•¿ç­‰
+     *
+     * @param {number} seconds - æ€»ç§’æ•°
+     * @returns {string} äººç±»å¯è¯»çš„æ—¶é•¿
+     *
+     * @example
+    * ```
+     * DateUtils.formatDurationReadable(3661);  // "1å°æ—¶1åˆ†é’Ÿ"
+     * DateUtils.formatDurationReadable(90);    // "1åˆ†é’Ÿ30ç§’"
+     * DateUtils.formatDurationReadable(36000); // "10å°æ—¶"
+     * ```
+     */
+    static formatDurationReadable(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        const parts = [];
+        if (hours > 0) {
+            parts.push(`${hours}å°æ—¶`);
+        }
+        if (minutes > 0) {
+            parts.push(`${minutes}åˆ†é’Ÿ`);
+        }
+        if (secs > 0 && hours === 0) {
+            parts.push(`${secs}ç§’`);
+        }
+        return parts.length > 0 ? parts.join('') : '0ç§’';
+    }
+    /**
+     * åˆ¤æ–­æ˜¯å¦ä¸ºä»Šå¤©
+     *
+     * @param {Date} date - å¾…åˆ¤æ–­çš„æ—¥æœŸ
+     * @returns {boolean} æ˜¯å¦ä¸ºä»Šå¤©
+     *
+     * @example
+    * ```
+     * DateUtils.isToday(new Date()); // true
+     * ```
+     */
+    static isToday(date) {
+        const today = new Date();
+        return date.getFullYear() === today.getFullYear() &&
+            date.getMonth() === today.getMonth() &&
+            date.getDate() === today.getDate();
+    }
+    /**
+     * åˆ¤æ–­æ˜¯å¦ä¸ºæ˜¨å¤©
+     *
+     * @param {Date} date - å¾…åˆ¤æ–­çš„æ—¥æœŸ
+     * @returns {boolean} æ˜¯å¦ä¸ºæ˜¨å¤©
+     */
+    static isYesterday(date) {
+        const yesterday = new Date(Date.now() - 86400000);
+        return date.getFullYear() === yesterday.getFullYear() &&
+            date.getMonth() === yesterday.getMonth() &&
+            date.getDate() === yesterday.getDate();
+    }
+    /**
+     * è·å–å½“å‰å‘¨çš„ç¬¬ä¸€å¤© (å‘¨ä¸€)
+     *
+     * @returns {Date} æœ¬å‘¨å‘¨ä¸€çš„æ—¥æœŸ
+     *
+     * @example
+    * ```
+     * DateUtils.getStartOfWeek(); // æœ¬å‘¨å‘¨ä¸€ 00:00:00
+     * ```
+     */
+    static getStartOfWeek() {
+        const now = new Date();
+        const day = now.getDay() === 0 ? 7 : now.getDay();
+        const diff = now.getDate() - day + 1;
+        const monday = new Date(now.setDate(diff));
+        monday.setHours(0, 0, 0, 0);
+        return monday;
+    }
+    /**
+     * è·å–å½“å‰æœˆçš„ç¬¬ä¸€å¤©
+     *
+     * @returns {Date} æœ¬æœˆç¬¬ä¸€å¤© 00:00:00
+     */
+    static getStartOfMonth() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    }
+    /**
+     * è·å–å½“å‰å¹´çš„ç¬¬ä¸€å¤©
+     *
+     * @returns {Date} æœ¬å¹´ç¬¬ä¸€å¤© 00:00:00
+     */
+    static getStartOfYear() {
+        const now = new Date();
+        return new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+    }
+    /**
+     * æ•°å­—è¡¥é›¶ (å°äº 10 æ—¶å‰é¢åŠ  0)
+     * @private
+     */
+    static padZero(num) {
+        return num < 10 ? `0${num}` : num.toString();
+    }
+}
+//# sourceMappingURL=DateUtils.js.mapÂÙ`C:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_core\src\main\ets\utils\DateUtils.etsÔrBœªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo°belongModulePath§checker¬shouldEmitJs¯hostModulesInfo¬toolkit_coreÃÂÙ?C:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_coreÙ2C:\Users\11386\Downloads\toolkit-main\toolkit-main»@harmonyos_sxw/toolkit_core¥1.0.0Ô  Ù?C:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_coreÔrCÜ ®¬getNodeCount²getIdentifierCount®getSymbolCount¬getTypeCountµgetInstantiationCountµgetRelationCacheSizes±isUndefinedSymbol±isArgumentsSymbol¯isUnknownSymbol¯getMergedSymbol®getDiagnostics´getGlobalDiagnostics´getRecursionIdentity¶getUnmatchedProperties¹getTypeOfSymbolAtLocation¯getTypeOfSymbolÙ(getSymbolsOfParameterPropertyDeclaration·getDeclaredTypeOfSymbol³getPropertiesOfType±getPropertyOfTypeÙ"getPrivateIdentifierPropertyOfType·getTypeOfPropertyOfType²getIndexInfoOfType³getIndexInfosOfTypeºgetIndexInfosOfIndexSymbol³getSignaturesOfType²getIndexTypeOfType¬getIndexType¬getBaseTypes¸getBaseTypeOfLiteralType®getWidenedType³getTypeFromTypeNode°getParameterTypeÙ$getParameterIdentifierNameAtPosition¸getPromisedTypeOfPromise®getAwaitedType¸getReturnTypeOfSignature®isNullableType¯getNullableType²getNonNullableType²getNonOptionalType°getTypeArguments®typeToTypeNodeÙ$indexInfoToIndexSignatureDeclaration¿signatureToSignatureDeclaration²symbolToEntityName²symbolToExpression¬symbolToNodeÙ!symbolToTypeParameterDeclarations¼symbolToParameterDeclarationºtypeParameterToDeclaration±getSymbolsInScope³getSymbolAtLocation·getIndexInfosAtLocationÙ!getShorthandAssignmentValueSymbolÙ#getExportSpecifierLocalTargetSymbol·getExportSymbolOfSymbol±getTypeAtLocationÙ tryGetTypeAtLocationWithoutCheckºgetTypeOfAssignmentPatternÙ*getPropertySymbolOfDestructuringAssignment±signatureToString¬typeToString®symbolToStringµtypePredicateToString®writeSignature©writeType«writeSymbol²writeTypePredicate¼getAugmentedPropertiesOfType®getRootSymbols²getSymbolOfExpando±getContextualTypeÙ(getContextualTypeForObjectLiteralElementÙ#getContextualTypeForArgumentAtIndexÙ getContextualTypeForJsxAttribute²isContextSensitiveÙ!getTypeOfPropertyOfContextualTypeµgetFullyQualifiedNameÙ#tryGetResolvedSignatureWithoutCheck´getResolvedSignatureÙ/getResolvedSignatureForStringLiteralCompletionsÙ$getResolvedSignatureForSignatureHelpµgetExpandedParameters¹hasEffectiveRestParameterºcontainsArgumentsReference°getConstantValueµisValidPropertyAccessÙ#isValidPropertyAccessForCompletions»getSignatureFromDeclarationºisImplementationOfOverload¹getImmediateAliasedSymbol°getAliasedSymbol¯getEmitResolver²getExportsOfModule¿getExportsAndPropertiesOfModuleÙ forEachExportAndPropertyOfModule¯getSymbolWalker±getAmbientModules¹getJsxIntrinsicTagNamesAt³isOptionalParameter»tryGetMemberInModuleExportsÙ(tryGetMemberInModuleExportsAndProperties´tryFindAmbientModuleÙ(tryFindAmbientModuleWithoutAugmentations¯getApparentType¬getUnionType²isTypeAssignableTo³createAnonymousType¯createSignature¬createSymbol¯createIndexInfoªgetAnyType­getStringType­getNumberType±createPromiseType¯createArrayType¹getElementTypeOfArrayType®getBooleanType¬getFalseType«getTrueType«getVoidType°getUndefinedType«getNullType¯getESSymbolType¬getNeverType¯getOptionalType®getPromiseType²getPromiseLikeType´getAsyncIterableType²isSymbolAccessible«isArrayType«isTupleType¯isArrayLikeTypeÙ#isTypeInvalidDueToUnionDiscriminantºgetExactOptionalProperties¿getAllPossiblePropertiesOfTypesÙ(getSuggestedSymbolForNonexistentPropertyÙ#getSuggestionForNonexistentPropertyÙ,getSuggestedSymbolForNonexistentJSXAttributeÙ&getSuggestedSymbolForNonexistentSymbolÙ!getSuggestionForNonexistentSymbolÙ&getSuggestedSymbolForNonexistentModuleÙ!getSuggestionForNonexistentExportÙ+getSuggestedSymbolForNonexistentClassMember·getBaseConstraintOfType»getDefaultFromTypeParameter«resolveName¯getJsxNamespaceµgetJsxFragmentFactory¸getAccessibleSymbolChain»getTypePredicateOfSignature¹resolveExternalModuleName»resolveExternalModuleSymbol°tryGetThisTypeAt¹getTypeArgumentConstraint¸getSuggestionDiagnostics¸runWithCancellationTokenÙ3getLocalTypeParametersOfClassOrInterfaceOrTypeAlias´isDeclarationVisible´isPropertyAccessible»getTypeOnlyAliasDeclaration¿getMemberOverrideModifierStatusÙ!isTypeParameterPossiblyReferenced²getConstEnumRelate´clearConstEnumRelateµdeleteConstEnumRelateÙ$getTypeArgumentsForResolvedSignatureµgetCheckedSourceFilesÙ"collectHaveTsNoCheckFilesForLinter·clearQualifiedNameCache®isStaticRecord²isStaticSourceFile³createIntrinsicTypeÔ  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ã‘ÔrD’²hostDependencyName®hostModuleName¾./src/main/ets/utils/DateUtils¬toolkit_coreÃÚ"	/*
+ * Copyright (c) 2025 mqxu
+ * toolkit_core is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ */
+
+/**
+ * æ—¥æœŸå·¥å…·ç±»
+ * æä¾›æ—¥æœŸæ ¼å¼åŒ–ã€ç›¸å¯¹æ—¶é—´è®¡ç®—ã€æ—¶é—´å·®è®¡ç®—ç­‰åŠŸèƒ½
+ *
+ * @author mqxu
+ * @since 2025-11-01
+ * @version 0.1.0
+ */
+export class DateUtils {
+  /**
+   * æ—¥æœŸæ ¼å¼åŒ–
+   * æ”¯æŒå¸¸ç”¨æ—¥æœŸæ ¼å¼å ä½ç¬¦
+   *
+   * @param {Date} date - Date å¯¹è±¡
+   * @param {string} pattern - æ ¼å¼æ¨¡æ¿
+   *   - yyyy: å››ä½å¹´ä»½
+   *   - MM: ä¸¤ä½æœˆä»½ (01-12)
+   *   - dd: ä¸¤ä½æ—¥æœŸ (01-31)
+   *   - HH: 24å°æ—¶åˆ¶å°æ—¶ (00-23)
+   *   - mm: åˆ†é’Ÿ (00-59)
+   *   - ss: ç§’ (00-59)
+   * @returns {string} æ ¼å¼åŒ–åçš„æ—¥æœŸå­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * const date = new Date('2025-11-01 15:30:45');
+   * DateUtils.format(date, 'yyyy-MM-dd HH:mm:ss'); // "2025-11-01 15:30:45"
+   * DateUtils.format(date, 'yyyyå¹´MMæœˆddæ—¥');      // "2025å¹´11æœˆ01æ—¥"
+   * ```
+   */
+  static format(date: Date, pattern: string = 'yyyy-MM-dd HH:mm:ss'): string {
+    if (!(date instanceof Date) || isNaN(date.getTime())) {
+      return '';
+    }
+
+    const year = date.getFullYear();
+    const month = DateUtils.padZero(date.getMonth() + 1);
+    const day = DateUtils.padZero(date.getDate());
+    const hours = DateUtils.padZero(date.getHours());
+    const minutes = DateUtils.padZero(date.getMinutes());
+    const seconds = DateUtils.padZero(date.getSeconds());
+
+    return pattern
+      .replace(/yyyy/g, year.toString())
+      .replace(/MM/g, month)
+      .replace(/dd/g, day)
+      .replace(/HH/g, hours)
+      .replace(/mm/g, minutes)
+      .replace(/ss/g, seconds);
+  }
+
+  /**
+   * å°†æ—¶é—´æˆ³è½¬æ¢ä¸º Date å¯¹è±¡
+   *
+   * @param {number} timestamp - æ—¶é—´æˆ³ (æ¯«ç§’)
+   * @returns {Date} Date å¯¹è±¡
+   *
+   * @example
+  * ```
+   * DateUtils.parseTimestamp(1730462400000); // Dateå¯¹è±¡
+   * ```
+   */
+  static parseTimestamp(timestamp: number): Date {
+    return new Date(timestamp);
+  }
+
+  /**
+   * è®¡ç®—ç›¸å¯¹æ—¶é—´ (å¤šä¹…ä¹‹å‰)
+   * ç”¨äºæ˜¾ç¤º "åˆšåˆš"ã€"3åˆ†é’Ÿå‰"ã€"2å°æ—¶å‰"ã€"æ˜¨å¤©"ç­‰
+   *
+   * @param {Date} date - ç›®æ ‡æ—¥æœŸ
+   * @returns {string} ç›¸å¯¹æ—¶é—´æè¿°
+   *
+   * @example
+  * ```
+   * DateUtils.fromNow(new Date(Date.now() - 60000));      // "1åˆ†é’Ÿå‰"
+   * DateUtils.fromNow(new Date(Date.now() - 3600000));    // "1å°æ—¶å‰"
+   * DateUtils.fromNow(new Date(Date.now() - 86400000));   // "1å¤©å‰"
+   * ```
+   */
+  static fromNow(date: Date): string {
+    const now = Date.now();
+    const diffMs = now - date.getTime();
+
+    if (diffMs < 0) {
+      return 'æœªæ¥æ—¶é—´';
+    }
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    const months = Math.floor(days / 30);
+    const years = Math.floor(days / 365);
+
+    if (seconds < 60) {
+      return 'åˆšåˆš';
+    } else if (minutes < 60) {
+      return `${minutes}åˆ†é’Ÿå‰`;
+    } else if (hours < 24) {
+      return `${hours}å°æ—¶å‰`;
+    } else if (days === 1) {
+      return 'æ˜¨å¤©';
+    } else if (days < 7) {
+      return `${days}å¤©å‰`;
+    } else if (days < 30) {
+      return `${Math.floor(days / 7)}å‘¨å‰`;
+    } else if (months < 12) {
+      return `${months}ä¸ªæœˆå‰`;
+    } else {
+      return `${years}å¹´å‰`;
+    }
+  }
+
+  /**
+   * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„å¤©æ•°å·®
+   * ç”¨äºè®¡ç®—è¿ç»­å­¦ä¹ å¤©æ•°ç­‰
+   *
+   * @param {Date} start - å¼€å§‹æ—¥æœŸ
+   * @param {Date} end - ç»“æŸæ—¥æœŸ
+   * @returns {number} å¤©æ•°å·®
+   *
+   * @example
+  * ```
+   * const start = new Date('2025-11-01');
+   * const end = new Date('2025-11-10');
+   * DateUtils.diffDays(start, end); // 9
+   * ```
+   */
+  static diffDays(start: Date, end: Date): number {
+    const diffMs = end.getTime() - start.getTime();
+    return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  }
+
+  /**
+   * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„å°æ—¶å·®
+   *
+   * @param {Date} start - å¼€å§‹æ—¥æœŸ
+   * @param {Date} end - ç»“æŸæ—¥æœŸ
+   * @returns {number} å°æ—¶å·®
+   *
+   * @example
+  * ```
+   * const start = new Date('2025-11-01 10:00:00');
+   * const end = new Date('2025-11-01 15:30:00');
+   * DateUtils.diffHours(start, end); // 5.5
+   * ```
+   */
+  static diffHours(start: Date, end: Date): number {
+    const diffMs = end.getTime() - start.getTime();
+    return diffMs / (1000 * 60 * 60);
+  }
+
+  /**
+   * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„åˆ†é’Ÿå·®
+   *
+   * @param {Date} start - å¼€å§‹æ—¥æœŸ
+   * @param {Date} end - ç»“æŸæ—¥æœŸ
+   * @returns {number} åˆ†é’Ÿå·®
+   *
+   * @example
+  * ```
+   * const start = new Date('2025-11-01 10:00:00');
+   * const end = new Date('2025-11-01 10:30:00');
+   * DateUtils.diffMinutes(start, end); // 30
+   * ```
+   */
+  static diffMinutes(start: Date, end: Date): number {
+    const diffMs = end.getTime() - start.getTime();
+    return Math.floor(diffMs / (1000 * 60));
+  }
+
+  /**
+   * æ ¼å¼åŒ–æ—¶é•¿ (ç§’ â†’ æ—¶:åˆ†:ç§’)
+   * ç”¨äºæ˜¾ç¤ºå­¦ä¹ æ—¶é•¿ç­‰
+   *
+   * @param {number} seconds - æ€»ç§’æ•°
+   * @returns {string} æ ¼å¼åŒ–åçš„æ—¶é•¿å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * DateUtils.formatDuration(3661); // "01:01:01"
+   * DateUtils.formatDuration(90);   // "00:01:30"
+   * ```
+   */
+  static formatDuration(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    return `${DateUtils.padZero(hours)}:${DateUtils.padZero(minutes)}:${DateUtils.padZero(secs)}`;
+  }
+
+  /**
+   * æ ¼å¼åŒ–æ—¶é•¿ (ç§’ â†’ äººç±»å¯è¯»æ ¼å¼)
+   * ç”¨äºæ˜¾ç¤ºæ€»å­¦ä¹ æ—¶é•¿ç­‰
+   *
+   * @param {number} seconds - æ€»ç§’æ•°
+   * @returns {string} äººç±»å¯è¯»çš„æ—¶é•¿
+   *
+   * @example
+  * ```
+   * DateUtils.formatDurationReadable(3661);  // "1å°æ—¶1åˆ†é’Ÿ"
+   * DateUtils.formatDurationReadable(90);    // "1åˆ†é’Ÿ30ç§’"
+   * DateUtils.formatDurationReadable(36000); // "10å°æ—¶"
+   * ```
+   */
+  static formatDurationReadable(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    const parts: string[] = [];
+    if (hours > 0) {
+      parts.push(`${hours}å°æ—¶`);
+    }
+    if (minutes > 0) {
+      parts.push(`${minutes}åˆ†é’Ÿ`);
+    }
+    if (secs > 0 && hours === 0) {
+      parts.push(`${secs}ç§’`);
+    }
+
+    return parts.length > 0 ? parts.join('') : '0ç§’';
+  }
+
+  /**
+   * åˆ¤æ–­æ˜¯å¦ä¸ºä»Šå¤©
+   *
+   * @param {Date} date - å¾…åˆ¤æ–­çš„æ—¥æœŸ
+   * @returns {boolean} æ˜¯å¦ä¸ºä»Šå¤©
+   *
+   * @example
+  * ```
+   * DateUtils.isToday(new Date()); // true
+   * ```
+   */
+  static isToday(date: Date): boolean {
+    const today = new Date();
+    return date.getFullYear() === today.getFullYear() &&
+      date.getMonth() === today.getMonth() &&
+      date.getDate() === today.getDate();
+  }
+
+  /**
+   * åˆ¤æ–­æ˜¯å¦ä¸ºæ˜¨å¤©
+   *
+   * @param {Date} date - å¾…åˆ¤æ–­çš„æ—¥æœŸ
+   * @returns {boolean} æ˜¯å¦ä¸ºæ˜¨å¤©
+   */
+  static isYesterday(date: Date): boolean {
+    const yesterday = new Date(Date.now() - 86400000);
+    return date.getFullYear() === yesterday.getFullYear() &&
+      date.getMonth() === yesterday.getMonth() &&
+      date.getDate() === yesterday.getDate();
+  }
+
+  /**
+   * è·å–å½“å‰å‘¨çš„ç¬¬ä¸€å¤© (å‘¨ä¸€)
+   *
+   * @returns {Date} æœ¬å‘¨å‘¨ä¸€çš„æ—¥æœŸ
+   *
+   * @example
+  * ```
+   * DateUtils.getStartOfWeek(); // æœ¬å‘¨å‘¨ä¸€ 00:00:00
+   * ```
+   */
+  static getStartOfWeek(): Date {
+    const now = new Date();
+    const day = now.getDay() === 0 ? 7 : now.getDay();
+    const diff = now.getDate() - day + 1;
+    const monday = new Date(now.setDate(diff));
+    monday.setHours(0, 0, 0, 0);
+    return monday;
+  }
+
+  /**
+   * è·å–å½“å‰æœˆçš„ç¬¬ä¸€å¤©
+   *
+   * @returns {Date} æœ¬æœˆç¬¬ä¸€å¤© 00:00:00
+   */
+  static getStartOfMonth(): Date {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+  }
+
+  /**
+   * è·å–å½“å‰å¹´çš„ç¬¬ä¸€å¤©
+   *
+   * @returns {Date} æœ¬å¹´ç¬¬ä¸€å¤© 00:00:00
+   */
+  static getStartOfYear(): Date {
+    const now = new Date();
+    return new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+  }
+
+  /**
+   * æ•°å­—è¡¥é›¶ (å°äº 10 æ—¶å‰é¢åŠ  0)
+   * @private
+   */
+  private static padZero(num: number): string {
+    return num < 10 ? `0${num}` : num.toString();
+  }
+}
+ÔrE•§version¨mappings¥names§sources®sourcesContentÜ.‘”    ‘”  
+‘”   ‘”  ‘”   ‘”  ‘”  )‘”  *‘”  +‘”  ,‘”  -‘”  /‘”  0‘”  6‘”  7‘”  8‘”  9‘”  :‘”  ;‘”  <‘”  ?‘”  ÌI‘”  ÌK‘”  ÌN‘”  Ì[‘”  Ì]‘”  Ìa‘”  Ìb‘”  Ìl‘”  Ìm‘”  Ìo‘”  Ìq‘”  Ìr‘”  Ìs‘”  Ìu‘”  Ìw‘”  Ìy‘”  Ìy‘”  Ì{‘”  Ì~‘”  ÌŒ‘”  Ì‘”  Ì‘”  Ì’‘”  ÌŸ‘”  Ì ‘”  Ì¥‘”  Ì²‘”  Ì³‘”  Ìµ‘”  Ì¸‘”  ÌÄ‘”  ÌÇ‘”  ÌÈ‘”  ÌÍ‘”  ÌÚ‘”  Ìİ‘”  ÌŞ‘”  Ìâ‘”  Ìã‘”  Ìå‘”  Ìæ‘”  Ìç‘”  Ìè‘”  Ìé‘”  Ìë‘”  Ìî‘”  Ìø‘”  Ìú‘”  Ìü‘”  Í ‘”  Í‘”  Í‘”  Í	‘”  Í‘”  Í‘”  Í‘”  Í‘”  Í‘”  Í‘”  Í‘”  Í ‘”  Í$‘”  Í%‘”  Í&‘”  Í*‘”  Í.‘”  Í/‘”  Í0‘”  Í4‘”  Í7‘”  Í9‘”  Í;‘Ù`C:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_core\src\main\ets\utils\DateUtils.ets‘Ú"	/*
+ * Copyright (c) 2025 mqxu
+ * toolkit_core is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ */
+
+/**
+ * æ—¥æœŸå·¥å…·ç±»
+ * æä¾›æ—¥æœŸæ ¼å¼åŒ–ã€ç›¸å¯¹æ—¶é—´è®¡ç®—ã€æ—¶é—´å·®è®¡ç®—ç­‰åŠŸèƒ½
+ *
+ * @author mqxu
+ * @since 2025-11-01
+ * @version 0.1.0
+ */
+export class DateUtils {
+  /**
+   * æ—¥æœŸæ ¼å¼åŒ–
+   * æ”¯æŒå¸¸ç”¨æ—¥æœŸæ ¼å¼å ä½ç¬¦
+   *
+   * @param {Date} date - Date å¯¹è±¡
+   * @param {string} pattern - æ ¼å¼æ¨¡æ¿
+   *   - yyyy: å››ä½å¹´ä»½
+   *   - MM: ä¸¤ä½æœˆä»½ (01-12)
+   *   - dd: ä¸¤ä½æ—¥æœŸ (01-31)
+   *   - HH: 24å°æ—¶åˆ¶å°æ—¶ (00-23)
+   *   - mm: åˆ†é’Ÿ (00-59)
+   *   - ss: ç§’ (00-59)
+   * @returns {string} æ ¼å¼åŒ–åçš„æ—¥æœŸå­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * const date = new Date('2025-11-01 15:30:45');
+   * DateUtils.format(date, 'yyyy-MM-dd HH:mm:ss'); // "2025-11-01 15:30:45"
+   * DateUtils.format(date, 'yyyyå¹´MMæœˆddæ—¥');      // "2025å¹´11æœˆ01æ—¥"
+   * ```
+   */
+  static format(date: Date, pattern: string = 'yyyy-MM-dd HH:mm:ss'): string {
+    if (!(date instanceof Date) || isNaN(date.getTime())) {
+      return '';
+    }
+
+    const year = date.getFullYear();
+    const month = DateUtils.padZero(date.getMonth() + 1);
+    const day = DateUtils.padZero(date.getDate());
+    const hours = DateUtils.padZero(date.getHours());
+    const minutes = DateUtils.padZero(date.getMinutes());
+    const seconds = DateUtils.padZero(date.getSeconds());
+
+    return pattern
+      .replace(/yyyy/g, year.toString())
+      .replace(/MM/g, month)
+      .replace(/dd/g, day)
+      .replace(/HH/g, hours)
+      .replace(/mm/g, minutes)
+      .replace(/ss/g, seconds);
+  }
+
+  /**
+   * å°†æ—¶é—´æˆ³è½¬æ¢ä¸º Date å¯¹è±¡
+   *
+   * @param {number} timestamp - æ—¶é—´æˆ³ (æ¯«ç§’)
+   * @returns {Date} Date å¯¹è±¡
+   *
+   * @example
+  * ```
+   * DateUtils.parseTimestamp(1730462400000); // Dateå¯¹è±¡
+   * ```
+   */
+  static parseTimestamp(timestamp: number): Date {
+    return new Date(timestamp);
+  }
+
+  /**
+   * è®¡ç®—ç›¸å¯¹æ—¶é—´ (å¤šä¹…ä¹‹å‰)
+   * ç”¨äºæ˜¾ç¤º "åˆšåˆš"ã€"3åˆ†é’Ÿå‰"ã€"2å°æ—¶å‰"ã€"æ˜¨å¤©"ç­‰
+   *
+   * @param {Date} date - ç›®æ ‡æ—¥æœŸ
+   * @returns {string} ç›¸å¯¹æ—¶é—´æè¿°
+   *
+   * @example
+  * ```
+   * DateUtils.fromNow(new Date(Date.now() - 60000));      // "1åˆ†é’Ÿå‰"
+   * DateUtils.fromNow(new Date(Date.now() - 3600000));    // "1å°æ—¶å‰"
+   * DateUtils.fromNow(new Date(Date.now() - 86400000));   // "1å¤©å‰"
+   * ```
+   */
+  static fromNow(date: Date): string {
+    const now = Date.now();
+    const diffMs = now - date.getTime();
+
+    if (diffMs < 0) {
+      return 'æœªæ¥æ—¶é—´';
+    }
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    const months = Math.floor(days / 30);
+    const years = Math.floor(days / 365);
+
+    if (seconds < 60) {
+      return 'åˆšåˆš';
+    } else if (minutes < 60) {
+      return `${minutes}åˆ†é’Ÿå‰`;
+    } else if (hours < 24) {
+      return `${hours}å°æ—¶å‰`;
+    } else if (days === 1) {
+      return 'æ˜¨å¤©';
+    } else if (days < 7) {
+      return `${days}å¤©å‰`;
+    } else if (days < 30) {
+      return `${Math.floor(days / 7)}å‘¨å‰`;
+    } else if (months < 12) {
+      return `${months}ä¸ªæœˆå‰`;
+    } else {
+      return `${years}å¹´å‰`;
+    }
+  }
+
+  /**
+   * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„å¤©æ•°å·®
+   * ç”¨äºè®¡ç®—è¿ç»­å­¦ä¹ å¤©æ•°ç­‰
+   *
+   * @param {Date} start - å¼€å§‹æ—¥æœŸ
+   * @param {Date} end - ç»“æŸæ—¥æœŸ
+   * @returns {number} å¤©æ•°å·®
+   *
+   * @example
+  * ```
+   * const start = new Date('2025-11-01');
+   * const end = new Date('2025-11-10');
+   * DateUtils.diffDays(start, end); // 9
+   * ```
+   */
+  static diffDays(start: Date, end: Date): number {
+    const diffMs = end.getTime() - start.getTime();
+    return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  }
+
+  /**
+   * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„å°æ—¶å·®
+   *
+   * @param {Date} start - å¼€å§‹æ—¥æœŸ
+   * @param {Date} end - ç»“æŸæ—¥æœŸ
+   * @returns {number} å°æ—¶å·®
+   *
+   * @example
+  * ```
+   * const start = new Date('2025-11-01 10:00:00');
+   * const end = new Date('2025-11-01 15:30:00');
+   * DateUtils.diffHours(start, end); // 5.5
+   * ```
+   */
+  static diffHours(start: Date, end: Date): number {
+    const diffMs = end.getTime() - start.getTime();
+    return diffMs / (1000 * 60 * 60);
+  }
+
+  /**
+   * è®¡ç®—ä¸¤ä¸ªæ—¥æœŸä¹‹é—´çš„åˆ†é’Ÿå·®
+   *
+   * @param {Date} start - å¼€å§‹æ—¥æœŸ
+   * @param {Date} end - ç»“æŸæ—¥æœŸ
+   * @returns {number} åˆ†é’Ÿå·®
+   *
+   * @example
+  * ```
+   * const start = new Date('2025-11-01 10:00:00');
+   * const end = new Date('2025-11-01 10:30:00');
+   * DateUtils.diffMinutes(start, end); // 30
+   * ```
+   */
+  static diffMinutes(start: Date, end: Date): number {
+    const diffMs = end.getTime() - start.getTime();
+    return Math.floor(diffMs / (1000 * 60));
+  }
+
+  /**
+   * æ ¼å¼åŒ–æ—¶é•¿ (ç§’ â†’ æ—¶:åˆ†:ç§’)
+   * ç”¨äºæ˜¾ç¤ºå­¦ä¹ æ—¶é•¿ç­‰
+   *
+   * @param {number} seconds - æ€»ç§’æ•°
+   * @returns {string} æ ¼å¼åŒ–åçš„æ—¶é•¿å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * DateUtils.formatDuration(3661); // "01:01:01"
+   * DateUtils.formatDuration(90);   // "00:01:30"
+   * ```
+   */
+  static formatDuration(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    return `${DateUtils.padZero(hours)}:${DateUtils.padZero(minutes)}:${DateUtils.padZero(secs)}`;
+  }
+
+  /**
+   * æ ¼å¼åŒ–æ—¶é•¿ (ç§’ â†’ äººç±»å¯è¯»æ ¼å¼)
+   * ç”¨äºæ˜¾ç¤ºæ€»å­¦ä¹ æ—¶é•¿ç­‰
+   *
+   * @param {number} seconds - æ€»ç§’æ•°
+   * @returns {string} äººç±»å¯è¯»çš„æ—¶é•¿
+   *
+   * @example
+  * ```
+   * DateUtils.formatDurationReadable(3661);  // "1å°æ—¶1åˆ†é’Ÿ"
+   * DateUtils.formatDurationReadable(90);    // "1åˆ†é’Ÿ30ç§’"
+   * DateUtils.formatDurationReadable(36000); // "10å°æ—¶"
+   * ```
+   */
+  static formatDurationReadable(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    const parts: string[] = [];
+    if (hours > 0) {
+      parts.push(`${hours}å°æ—¶`);
+    }
+    if (minutes > 0) {
+      parts.push(`${minutes}åˆ†é’Ÿ`);
+    }
+    if (secs > 0 && hours === 0) {
+      parts.push(`${secs}ç§’`);
+    }
+
+    return parts.length > 0 ? parts.join('') : '0ç§’';
+  }
+
+  /**
+   * åˆ¤æ–­æ˜¯å¦ä¸ºä»Šå¤©
+   *
+   * @param {Date} date - å¾…åˆ¤æ–­çš„æ—¥æœŸ
+   * @returns {boolean} æ˜¯å¦ä¸ºä»Šå¤©
+   *
+   * @example
+  * ```
+   * DateUtils.isToday(new Date()); // true
+   * ```
+   */
+  static isToday(date: Date): boolean {
+    const today = new Date();
+    return date.getFullYear() === today.getFullYear() &&
+      date.getMonth() === today.getMonth() &&
+      date.getDate() === today.getDate();
+  }
+
+  /**
+   * åˆ¤æ–­æ˜¯å¦ä¸ºæ˜¨å¤©
+   *
+   * @param {Date} date - å¾…åˆ¤æ–­çš„æ—¥æœŸ
+   * @returns {boolean} æ˜¯å¦ä¸ºæ˜¨å¤©
+   */
+  static isYesterday(date: Date): boolean {
+    const yesterday = new Date(Date.now() - 86400000);
+    return date.getFullYear() === yesterday.getFullYear() &&
+      date.getMonth() === yesterday.getMonth() &&
+      date.getDate() === yesterday.getDate();
+  }
+
+  /**
+   * è·å–å½“å‰å‘¨çš„ç¬¬ä¸€å¤© (å‘¨ä¸€)
+   *
+   * @returns {Date} æœ¬å‘¨å‘¨ä¸€çš„æ—¥æœŸ
+   *
+   * @example
+  * ```
+   * DateUtils.getStartOfWeek(); // æœ¬å‘¨å‘¨ä¸€ 00:00:00
+   * ```
+   */
+  static getStartOfWeek(): Date {
+    const now = new Date();
+    const day = now.getDay() === 0 ? 7 : now.getDay();
+    const diff = now.getDate() - day + 1;
+    const monday = new Date(now.setDate(diff));
+    monday.setHours(0, 0, 0, 0);
+    return monday;
+  }
+
+  /**
+   * è·å–å½“å‰æœˆçš„ç¬¬ä¸€å¤©
+   *
+   * @returns {Date} æœ¬æœˆç¬¬ä¸€å¤© 00:00:00
+   */
+  static getStartOfMonth(): Date {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+  }
+
+  /**
+   * è·å–å½“å‰å¹´çš„ç¬¬ä¸€å¤©
+   *
+   * @returns {Date} æœ¬å¹´ç¬¬ä¸€å¤© 00:00:00
+   */
+  static getStartOfYear(): Date {
+    const now = new Date();
+    return new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+  }
+
+  /**
+   * æ•°å­—è¡¥é›¶ (å°äº 10 æ—¶å‰é¢åŠ  0)
+   * @private
+   */
+  private static padZero(num: number): string {
+    return num < 10 ? `0${num}` : num.toString();
+  }
+}
+A‘ÔrF’§missing¦pluginÃ¦genAbcÂÔ  ÔrG”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache‘ÔrH–¤type¥start£end«declarationªspecifiers¦source¶ExportNamedDeclarationÍÍ"ÔrI–¤type¥start£end¢idªsuperClass¤body°ClassDeclarationÍ†Í"ÔrJ”¤type¥start£end¤nameªIdentifierÍŒÍ•©DateUtilsÀÔrK”¤type¥start£end¤body©ClassBodyÍ–Í"ÔrL˜¤type¥start£end¦static¨computed£key¤kind¥value°MethodDefinitionÍëÍåÃÂJªIdentifierÍòÍø¦format¦methodÔrM™¤type¥start£end¢idªexpression©generator¥async¦params¤body²FunctionExpressionÍøÍåÀÂÂÂ’JªIdentifierÍùÍı¤dateÔrN•¤type¥start£end¤left¥right±AssignmentPatternÍÿÍJªIdentifierÍÿÍ§patternÔrO•¤type¥start£end¥value£raw§LiteralÍ	Í³yyyy-MM-dd HH:mm:ssµ'yyyy-MM-dd HH:mm:ss'K®BlockStatementÍ Íå˜ÔrP–¤type¥start£end¤testªconsequent©alternate«IfStatementÍ+Í…ÔrQ–¤type¥start£end¤left¨operator¥right±LogicalExpressionÍ/Í_ÔrR–¤type¥start£end¨operator¦prefix¨argument¯UnaryExpressionÍ/ÍF¡!ÃQ°BinaryExpressionÍ1ÍEJªIdentifierÍ1Í5¤dateªinstanceofJªIdentifierÍAÍE¤Date¢||ÔrS–¤type¥start£end¦callee©arguments¨optional®CallExpressionÍJÍ_JªIdentifierÍJÍO¥isNaN‘S®CallExpressionÍPÍ^ÔrT—¤type¥start£end¦object¨property¨computed¨optional°MemberExpressionÍPÍ\JªIdentifierÍPÍT¤dateJªIdentifierÍUÍ\§getTimeÂÂÂÂK®BlockStatementÍaÍ…‘ÔrU”¤type¥start£end¨argument¯ReturnStatementÍpÍzO§LiteralÍwÍy ¢''ÀÔrV•¤type¥start£end¬declarations¤kind³VariableDeclarationÍÍ¯‘ÔrW•¤type¥start£end¢id¤init²VariableDeclaratorÍ•Í®JªIdentifierÍ•Í™¤yearS®CallExpressionÍœÍ®T°MemberExpressionÍœÍ¬JªIdentifierÍœÍ ¤dateJªIdentifierÍ¡Í¬«getFullYearÂÂÂ¥constV³VariableDeclarationÍ¹Íî‘W²VariableDeclaratorÍ¿ÍíJªIdentifierÍ¿ÍÄ¥monthS®CallExpressionÍÇÍíT°MemberExpressionÍÇÍØJªIdentifierÍÇÍĞ©DateUtilsJªIdentifierÍÑÍØ§padZeroÂÂ‘Q°BinaryExpressionÍÙÍìS®CallExpressionÍÙÍèT°MemberExpressionÍÙÍæJªIdentifierÍÙÍİ¤dateJªIdentifierÍŞÍæ¨getMonthÂÂÂ¡+O§LiteralÍëÍì¡1Â¥constV³VariableDeclarationÍøÍ&‘W²VariableDeclaratorÍşÍ%JªIdentifierÍşÍ£dayS®CallExpressionÍÍ%T°MemberExpressionÍÍJªIdentifierÍÍ©DateUtilsJªIdentifierÍÍ§padZeroÂÂ‘S®CallExpressionÍÍ$T°MemberExpressionÍÍ"JªIdentifierÍÍ¤dateJªIdentifierÍÍ"§getDateÂÂÂÂ¥constV³VariableDeclarationÍ0Ía‘W²VariableDeclaratorÍ6Í`JªIdentifierÍ6Í;¥hoursS®CallExpressionÍ>Í`T°MemberExpressionÍ>ÍOJªIdentifierÍ>ÍG©DateUtilsJªIdentifierÍHÍO§padZeroÂÂ‘S®CallExpressionÍPÍ_T°MemberExpressionÍPÍ]JªIdentifierÍPÍT¤dateJªIdentifierÍUÍ]¨getHoursÂÂÂÂ¥constV³VariableDeclarationÍkÍ ‘W²VariableDeclaratorÍqÍŸJªIdentifierÍqÍx§minutesS®CallExpressionÍ{ÍŸT°MemberExpressionÍ{ÍŒJªIdentifierÍ{Í„©DateUtilsJªIdentifierÍ…ÍŒ§padZeroÂÂ‘S®CallExpressionÍÍT°MemberExpressionÍÍœJªIdentifierÍÍ‘¤dateJªIdentifierÍ’ÍœªgetMinutesÂÂÂÂ¥constV³VariableDeclarationÍªÍß‘W²VariableDeclaratorÍ°ÍŞJªIdentifierÍ°Í·§secondsS®CallExpressionÍºÍŞT°MemberExpressionÍºÍËJªIdentifierÍºÍÃ©DateUtilsJªIdentifierÍÄÍË§padZeroÂÂ‘S®CallExpressionÍÌÍİT°MemberExpressionÍÌÍÛJªIdentifierÍÌÍĞ¤dateJªIdentifierÍÑÍÛªgetSecondsÂÂÂÂ¥constU¯ReturnStatementÍéÍŞS®CallExpressionÍğÍİT°MemberExpressionÍğÍÍS®CallExpressionÍğÍ·T°MemberExpressionÍğÍ§S®CallExpressionÍğÍ‘T°MemberExpressionÍğÍƒS®CallExpressionÍğÍmT°MemberExpressionÍğÍaS®CallExpressionÍğÍKT°MemberExpressionÍğÍ=S®CallExpressionÍğÍ'T°MemberExpressionÍğÍJªIdentifierÍğÍ÷§patternJªIdentifierÍÍ§replaceÂÂ’ÔrX–¤type¥start£end¥value£raw¥regex§LiteralÍÍ’¤yyyy¡g§/yyyy/gÔrY’§pattern¥flags¤yyyy¡gS®CallExpressionÍÍ&T°MemberExpressionÍÍ$JªIdentifierÍÍ¤yearJªIdentifierÍÍ$¨toStringÂÂÂÂJªIdentifierÍ6Í=§replaceÂÂ’X§LiteralÍ>ÍC’¢MM¡g¥/MM/gY¢MM¡gJªIdentifierÍEÍJ¥monthÂJªIdentifierÍZÍa§replaceÂÂ’X§LiteralÍbÍg’¢dd¡g¥/dd/gY¢dd¡gJªIdentifierÍiÍl£dayÂJªIdentifierÍ|Íƒ§replaceÂÂ’X§LiteralÍ„Í‰’¢HH¡g¥/HH/gY¢HH¡gJªIdentifierÍ‹Í¥hoursÂJªIdentifierÍ Í§§replaceÂÂ’X§LiteralÍ¨Í­’¢mm¡g¥/mm/gY¢mm¡gJªIdentifierÍ¯Í¶§minutesÂJªIdentifierÍÆÍÍ§replaceÂÂ’X§LiteralÍÎÍÓ’¢ss¡g¥/ss/gY¢ss¡gJªIdentifierÍÕÍÜ§secondsÂL°MethodDefinitionÍÕÍ	#ÃÂJªIdentifierÍÜÍê®parseTimestamp¦methodM²FunctionExpressionÍêÍ	#ÀÂÂÂ‘JªIdentifierÍëÍô©timestampK®BlockStatementÍöÍ	#‘U¯ReturnStatementÍ	Í	ÔrZ•¤type¥start£end¦callee©arguments­NewExpressionÍ	Í	JªIdentifierÍ	Í	¤Date‘JªIdentifierÍ	Í	©timestampL°MethodDefinitionÍ
+ÉÍôÃÂJªIdentifierÍ
+ĞÍ
+×§fromNow¦methodM²FunctionExpressionÍ
+×ÍôÀÂÂÂ‘JªIdentifierÍ
+ØÍ
+Ü¤dateK®BlockStatementÍ
+ŞÍôšV³VariableDeclarationÍ
+éÍ ‘W²VariableDeclaratorÍ
+ïÍ
+ÿJªIdentifierÍ
+ïÍ
+ò£nowS®CallExpressionÍ
+õÍ
+ÿT°MemberExpressionÍ
+õÍ
+ıJªIdentifierÍ
+õÍ
+ù¤DateJªIdentifierÍ
+úÍ
+ı£nowÂÂÂ¥constV³VariableDeclarationÍ
+Í.‘W²VariableDeclaratorÍÍ-JªIdentifierÍÍ¦diffMsQ°BinaryExpressionÍÍ-JªIdentifierÍÍ£now¡-S®CallExpressionÍÍ-T°MemberExpressionÍÍ+JªIdentifierÍÍ#¤dateJªIdentifierÍ$Í+§getTimeÂÂÂ¥constP«IfStatementÍ8ÍpQ°BinaryExpressionÍ<ÍFJªIdentifierÍ<ÍB¦diffMs¡<O§LiteralÍEÍF ¡0K®BlockStatementÍHÍp‘U¯ReturnStatementÍWÍeO§LiteralÍ^Íd¬æœªæ¥æ—¶é—´®'æœªæ¥æ—¶é—´'ÀV³VariableDeclarationÍzÍ¤‘W²VariableDeclaratorÍ€Í£JªIdentifierÍ€Í‡§secondsS®CallExpressionÍŠÍ£T°MemberExpressionÍŠÍ”JªIdentifierÍŠÍ¤MathJªIdentifierÍÍ”¥floorÂÂ‘Q°BinaryExpressionÍ•Í¢JªIdentifierÍ•Í›¦diffMs¡/O§LiteralÍÍ¢Íè¤1000Â¥constV³VariableDeclarationÍ®Í×‘W²VariableDeclaratorÍ´ÍÖJªIdentifierÍ´Í»§minutesS®CallExpressionÍ¾ÍÖT°MemberExpressionÍ¾ÍÈJªIdentifierÍ¾ÍÂ¤MathJªIdentifierÍÃÍÈ¥floorÂÂ‘Q°BinaryExpressionÍÉÍÕJªIdentifierÍÉÍĞ§seconds¡/O§LiteralÍÓÍÕ<¢60Â¥constV³VariableDeclarationÍáÍ‘W²VariableDeclaratorÍçÍJªIdentifierÍçÍì¥hoursS®CallExpressionÍïÍT°MemberExpressionÍïÍùJªIdentifierÍïÍó¤MathJªIdentifierÍôÍù¥floorÂÂ‘Q°BinaryExpressionÍúÍJªIdentifierÍúÍ§minutes¡/O§LiteralÍÍ<¢60Â¥constV³VariableDeclarationÍÍ6‘W²VariableDeclaratorÍÍ5JªIdentifierÍÍ¤daysS®CallExpressionÍÍ5T°MemberExpressionÍÍ)JªIdentifierÍÍ#¤MathJªIdentifierÍ$Í)¥floorÂÂ‘Q°BinaryExpressionÍ*Í4JªIdentifierÍ*Í/¥hours¡/O§LiteralÍ2Í4¢24Â¥constV³VariableDeclarationÍ@Íe‘W²VariableDeclaratorÍFÍdJªIdentifierÍFÍL¦monthsS®CallExpressionÍOÍdT°MemberExpressionÍOÍYJªIdentifierÍOÍS¤MathJªIdentifierÍTÍY¥floorÂÂ‘Q°BinaryExpressionÍZÍcJªIdentifierÍZÍ^¤days¡/O§LiteralÍaÍc¢30Â¥constV³VariableDeclarationÍoÍ”‘W²VariableDeclaratorÍuÍ“JªIdentifierÍuÍz¥yearsS®CallExpressionÍ}Í“T°MemberExpressionÍ}Í‡JªIdentifierÍ}Í¤MathJªIdentifierÍ‚Í‡¥floorÂÂ‘Q°BinaryExpressionÍˆÍ’JªIdentifierÍˆÍŒ¤days¡/O§LiteralÍÍ’Ím£365Â¥constP«IfStatementÍÍíQ°BinaryExpressionÍ¢Í®JªIdentifierÍ¢Í©§seconds¡<O§LiteralÍ¬Í®<¢60K®BlockStatementÍ°ÍÖ‘U¯ReturnStatementÍ¿ÍËO§LiteralÍÆÍÊ¦åˆšåˆš¨'åˆšåˆš'P«IfStatementÍåÍíQ°BinaryExpressionÍéÍõJªIdentifierÍéÍğ§minutes¡<O§LiteralÍóÍõ<¢60K®BlockStatementÍ÷Í(‘U¯ReturnStatementÍÍÔr[•¤type¥start£end«expressions¦quasis¯TemplateLiteralÍÍ‘JªIdentifierÍÍ§minutes’Ôr\•¤type¥start£end¥value¤tail¯TemplateElementÍÍÔr]’£raw¦cooked  Â\¯TemplateElementÍÍ]©åˆ†é’Ÿå‰©åˆ†é’Ÿå‰ÃP«IfStatementÍ7ÍíQ°BinaryExpressionÍ;ÍEJªIdentifierÍ;Í@¥hours¡<O§LiteralÍCÍE¢24K®BlockStatementÍGÍv‘U¯ReturnStatementÍVÍk[¯TemplateLiteralÍ]Íj‘JªIdentifierÍ`Íe¥hours’\¯TemplateElementÍ^Í^]  Â\¯TemplateElementÍfÍi]©å°æ—¶å‰©å°æ—¶å‰ÃP«IfStatementÍ…ÍíQ°BinaryExpressionÍ‰Í“JªIdentifierÍ‰Í¤days£===O§LiteralÍ’Í“¡1K®BlockStatementÍ•Í»‘U¯ReturnStatementÍ¤Í°O§LiteralÍ«Í¯¦æ˜¨å¤©¨'æ˜¨å¤©'P«IfStatementÍÊÍíQ°BinaryExpressionÍÎÍÖJªIdentifierÍÎÍÒ¤days¡<O§LiteralÍÕÍÖ¡7K®BlockStatementÍØÍ‘U¯ReturnStatementÍçÍú[¯TemplateLiteralÍîÍù‘JªIdentifierÍñÍõ¤days’\¯TemplateElementÍïÍï]  Â\¯TemplateElementÍöÍø]¦å¤©å‰¦å¤©å‰ÃP«IfStatementÍÍíQ°BinaryExpressionÍÍ!JªIdentifierÍÍ¤days¡<O§LiteralÍÍ!¢30K®BlockStatementÍ#Í`‘U¯ReturnStatementÍ2ÍU[¯TemplateLiteralÍ9ÍT‘S®CallExpressionÍ<ÍPT°MemberExpressionÍ<ÍFJªIdentifierÍ<Í@¤MathJªIdentifierÍAÍF¥floorÂÂ‘Q°BinaryExpressionÍGÍOJªIdentifierÍGÍK¤days¡/O§LiteralÍNÍO¡7Â’\¯TemplateElementÍ:Í:]  Â\¯TemplateElementÍQÍS]¦å‘¨å‰¦å‘¨å‰ÃP«IfStatementÍoÍíQ°BinaryExpressionÍsÍ~JªIdentifierÍsÍy¦months¡<O§LiteralÍ|Í~¢12K®BlockStatementÍ€Í°‘U¯ReturnStatementÍÍ¥[¯TemplateLiteralÍ–Í¤‘JªIdentifierÍ™ÍŸ¦months’\¯TemplateElementÍ—Í—]  Â\¯TemplateElementÍ Í£]©ä¸ªæœˆå‰©ä¸ªæœˆå‰ÃK®BlockStatementÍ¿Íí‘U¯ReturnStatementÍÎÍâ[¯TemplateLiteralÍÕÍá‘JªIdentifierÍØÍİ¥years’\¯TemplateElementÍÖÍÖ]  Â\¯TemplateElementÍŞÍà]¦å¹´å‰¦å¹´å‰ÃL°MethodDefinitionÍVÍïÃÂJªIdentifierÍ]Íe¨diffDays¦methodM²FunctionExpressionÍeÍïÀÂÂÂ’JªIdentifierÍfÍk¥startJªIdentifierÍmÍp£endK®BlockStatementÍrÍï’V³VariableDeclarationÍ}Í¬‘W²VariableDeclaratorÍƒÍ«JªIdentifierÍƒÍ‰¦diffMsQ°BinaryExpressionÍŒÍ«S®CallExpressionÍŒÍ™T°MemberExpressionÍŒÍ—JªIdentifierÍŒÍ£endJªIdentifierÍÍ—§getTimeÂÂÂ¡-S®CallExpressionÍœÍ«T°MemberExpressionÍœÍ©JªIdentifierÍœÍ¡¥startJªIdentifierÍ¢Í©§getTimeÂÂÂ¥constU¯ReturnStatementÍ¶ÍèS®CallExpressionÍ½ÍçT°MemberExpressionÍ½ÍÇJªIdentifierÍ½ÍÁ¤MathJªIdentifierÍÂÍÇ¥floorÂÂ‘Q°BinaryExpressionÍÈÍæJªIdentifierÍÈÍÎ¦diffMs¡/Q°BinaryExpressionÍÒÍåQ°BinaryExpressionÍÒÍàQ°BinaryExpressionÍÒÍÛO§LiteralÍÒÍÖÍè¤1000¡*O§LiteralÍÙÍÛ<¢60¡*O§LiteralÍŞÍà<¢60¡*O§LiteralÍãÍå¢24ÂL°MethodDefinitionÍRÍÛÃÂJªIdentifierÍYÍb©diffHours¦methodM²FunctionExpressionÍbÍÛÀÂÂÂ’JªIdentifierÍcÍh¥startJªIdentifierÍjÍm£endK®BlockStatementÍoÍÛ’V³VariableDeclarationÍzÍ©‘W²VariableDeclaratorÍ€Í¨JªIdentifierÍ€Í†¦diffMsQ°BinaryExpressionÍ‰Í¨S®CallExpressionÍ‰Í–T°MemberExpressionÍ‰Í”JªIdentifierÍ‰ÍŒ£endJªIdentifierÍÍ”§getTimeÂÂÂ¡-S®CallExpressionÍ™Í¨T°MemberExpressionÍ™Í¦JªIdentifierÍ™Í¥startJªIdentifierÍŸÍ¦§getTimeÂÂÂ¥constU¯ReturnStatementÍ³ÍÔQ°BinaryExpressionÍºÍÓJªIdentifierÍºÍÀ¦diffMs¡/Q°BinaryExpressionÍÄÍÒQ°BinaryExpressionÍÄÍÍO§LiteralÍÄÍÈÍè¤1000¡*O§LiteralÍËÍÍ<¢60¡*O§LiteralÍĞÍÒ<¢60L°MethodDefinitionÍ?ÍÑÃÂJªIdentifierÍFÍQ«diffMinutes¦methodM²FunctionExpressionÍQÍÑÀÂÂÂ’JªIdentifierÍRÍW¥startJªIdentifierÍYÍ\£endK®BlockStatementÍ^ÍÑ’V³VariableDeclarationÍiÍ˜‘W²VariableDeclaratorÍoÍ—JªIdentifierÍoÍu¦diffMsQ°BinaryExpressionÍxÍ—S®CallExpressionÍxÍ…T°MemberExpressionÍxÍƒJªIdentifierÍxÍ{£endJªIdentifierÍ|Íƒ§getTimeÂÂÂ¡-S®CallExpressionÍˆÍ—T°MemberExpressionÍˆÍ•JªIdentifierÍˆÍ¥startJªIdentifierÍÍ•§getTimeÂÂÂ¥constU¯ReturnStatementÍ¢ÍÊS®CallExpressionÍ©ÍÉT°MemberExpressionÍ©Í³JªIdentifierÍ©Í­¤MathJªIdentifierÍ®Í³¥floorÂÂ‘Q°BinaryExpressionÍ´ÍÈJªIdentifierÍ´Íº¦diffMs¡/Q°BinaryExpressionÍ¾ÍÇO§LiteralÍ¾ÍÂÍè¤1000¡*O§LiteralÍÅÍÇ<¢60ÂL°MethodDefinitionÍÍ&ÃÂJªIdentifierÍÍ®formatDuration¦methodM²FunctionExpressionÍÍ&ÀÂÂÂ‘JªIdentifierÍÍ!§secondsK®BlockStatementÍ#Í&”V³VariableDeclarationÍ.ÍW‘W²VariableDeclaratorÍ4ÍVJªIdentifierÍ4Í9¥hoursS®CallExpressionÍ<ÍVT°MemberExpressionÍ<ÍFJªIdentifierÍ<Í@¤MathJªIdentifierÍAÍF¥floorÂÂ‘Q°BinaryExpressionÍGÍUJªIdentifierÍGÍN§seconds¡/O§LiteralÍQÍUÍ¤3600Â¥constV³VariableDeclarationÍaÍ“‘W²VariableDeclaratorÍgÍ’JªIdentifierÍgÍn§minutesS®CallExpressionÍqÍ’T°MemberExpressionÍqÍ{JªIdentifierÍqÍu¤MathJªIdentifierÍvÍ{¥floorÂÂ‘Q°BinaryExpressionÍ|Í‘Q°BinaryExpressionÍ}Í‹JªIdentifierÍ}Í„§seconds¡%O§LiteralÍ‡Í‹Í¤3600¡/O§LiteralÍÍ‘<¢60Â¥constV³VariableDeclarationÍÍ·‘W²VariableDeclaratorÍ£Í¶JªIdentifierÍ£Í§¤secsQ°BinaryExpressionÍªÍ¶JªIdentifierÍªÍ±§seconds¡%O§LiteralÍ´Í¶<¢60¥constU¯ReturnStatementÍÁÍ[¯TemplateLiteralÍÈÍ“S®CallExpressionÍËÍãT°MemberExpressionÍËÍÜJªIdentifierÍËÍÔ©DateUtilsJªIdentifierÍÕÍÜ§padZeroÂÂ‘JªIdentifierÍİÍâ¥hoursÂS®CallExpressionÍçÍT°MemberExpressionÍçÍøJªIdentifierÍçÍğ©DateUtilsJªIdentifierÍñÍø§padZeroÂÂ‘JªIdentifierÍùÍ §minutesÂS®CallExpressionÍÍT°MemberExpressionÍÍJªIdentifierÍÍ©DateUtilsJªIdentifierÍÍ§padZeroÂÂ‘JªIdentifierÍÍ¤secsÂ”\¯TemplateElementÍÉÍÉ]  Â\¯TemplateElementÍäÍå]¡:¡:Â\¯TemplateElementÍÍ]¡:¡:Â\¯TemplateElementÍÍ]  ÃL°MethodDefinitionÍ¡Í¬ÃÂJªIdentifierÍ¨Í¾¶formatDurationReadable¦methodM²FunctionExpressionÍ¾Í¬ÀÂÂÂ‘JªIdentifierÍ¿ÍÆ§secondsK®BlockStatementÍÈÍ¬˜V³VariableDeclarationÍÓÍü‘W²VariableDeclaratorÍÙÍûJªIdentifierÍÙÍŞ¥hoursS®CallExpressionÍáÍûT°MemberExpressionÍáÍëJªIdentifierÍáÍå¤MathJªIdentifierÍæÍë¥floorÂÂ‘Q°BinaryExpressionÍìÍúJªIdentifierÍìÍó§seconds¡/O§LiteralÍöÍúÍ¤3600Â¥constV³VariableDeclarationÍÍ8‘W²VariableDeclaratorÍÍ7JªIdentifierÍÍ§minutesS®CallExpressionÍÍ7T°MemberExpressionÍÍ JªIdentifierÍÍ¤MathJªIdentifierÍÍ ¥floorÂÂ‘Q°BinaryExpressionÍ!Í6Q°BinaryExpressionÍ"Í0JªIdentifierÍ"Í)§seconds¡%O§LiteralÍ,Í0Í¤3600¡/O§LiteralÍ4Í6<¢60Â¥constV³VariableDeclarationÍBÍ\‘W²VariableDeclaratorÍHÍ[JªIdentifierÍHÍL¤secsQ°BinaryExpressionÍOÍ[JªIdentifierÍOÍV§seconds¡%O§LiteralÍYÍ[<¢60¥constV³VariableDeclarationÍfÍw‘W²VariableDeclaratorÍlÍvJªIdentifierÍlÍq¥partsÔr^”¤type¥start£end¨elements¯ArrayExpressionÍtÍv¥constP«IfStatementÍÍÃQ°BinaryExpressionÍ…ÍJªIdentifierÍ…ÍŠ¥hours¡>O§LiteralÍÍ ¡0K®BlockStatementÍÍÃ‘Ôr_”¤type¥start£endªexpression³ExpressionStatementÍŸÍ¸S®CallExpressionÍŸÍ·T°MemberExpressionÍŸÍ©JªIdentifierÍŸÍ¤¥partsJªIdentifierÍ¥Í©¤pushÂÂ‘[¯TemplateLiteralÍªÍ¶‘JªIdentifierÍ­Í²¥hours’\¯TemplateElementÍ«Í«]  Â\¯TemplateElementÍ³Íµ]¦å°æ—¶¦å°æ—¶ÃÂÀP«IfStatementÍÍÍQ°BinaryExpressionÍÑÍÜJªIdentifierÍÑÍØ§minutes¡>O§LiteralÍÛÍÜ ¡0K®BlockStatementÍŞÍ‘_³ExpressionStatementÍíÍS®CallExpressionÍíÍT°MemberExpressionÍíÍ÷JªIdentifierÍíÍò¥partsJªIdentifierÍóÍ÷¤pushÂÂ‘[¯TemplateLiteralÍøÍ‘JªIdentifierÍûÍ§minutes’\¯TemplateElementÍùÍù]  Â\¯TemplateElementÍÍ]¦åˆ†é’Ÿ¦åˆ†é’ŸÃÂÀP«IfStatementÍÍkQ±LogicalExpressionÍ!Í8Q°BinaryExpressionÍ!Í)JªIdentifierÍ!Í%¤secs¡>O§LiteralÍ(Í) ¡0¢&&Q°BinaryExpressionÍ-Í8JªIdentifierÍ-Í2¥hours£===O§LiteralÍ7Í8 ¡0K®BlockStatementÍ:Ík‘_³ExpressionStatementÍIÍ`S®CallExpressionÍIÍ_T°MemberExpressionÍIÍSJªIdentifierÍIÍN¥partsJªIdentifierÍOÍS¤pushÂÂ‘[¯TemplateLiteralÍTÍ^‘JªIdentifierÍWÍ[¤secs’\¯TemplateElementÍUÍU]  Â\¯TemplateElementÍ\Í]]£ç§’£ç§’ÃÂÀU¯ReturnStatementÍuÍ¥PµConditionalExpressionÍ|Í¤Q°BinaryExpressionÍ|ÍŒT°MemberExpressionÍ|ÍˆJªIdentifierÍ|Í¥partsJªIdentifierÍ‚Íˆ¦lengthÂÂ¡>O§LiteralÍ‹ÍŒ ¡0S®CallExpressionÍÍT°MemberExpressionÍÍ™JªIdentifierÍÍ”¥partsJªIdentifierÍ•Í™¤joinÂÂ‘O§LiteralÍšÍœ ¢''ÂO§LiteralÍ Í¤¤0ç§’¦'0ç§’'L°MethodDefinitionÍ€ÍdÃÂJªIdentifierÍ‡Í§isToday¦methodM²FunctionExpressionÍÍdÀÂÂÂ‘JªIdentifierÍÍ“¤dateK®BlockStatementÍ•Íd’V³VariableDeclarationÍ Í¹‘W²VariableDeclaratorÍ¦Í¸JªIdentifierÍ¦Í«¥todayZ­NewExpressionÍ®Í¸JªIdentifierÍ²Í¶¤Date¥constU¯ReturnStatementÍÃÍ]Q±LogicalExpressionÍÊÍ\Q±LogicalExpressionÍÊÍ)Q°BinaryExpressionÍÊÍôS®CallExpressionÍÊÍÜT°MemberExpressionÍÊÍÚJªIdentifierÍÊÍÎ¤dateJªIdentifierÍÏÍÚ«getFullYearÂÂÂ£===S®CallExpressionÍáÍôT°MemberExpressionÍáÍòJªIdentifierÍáÍæ¥todayJªIdentifierÍçÍò«getFullYearÂÂÂ¢&&Q°BinaryExpressionÍÍ)S®CallExpressionÍÍT°MemberExpressionÍÍJªIdentifierÍÍ	¤dateJªIdentifierÍ
+Í¨getMonthÂÂÂ£===S®CallExpressionÍÍ)T°MemberExpressionÍÍ'JªIdentifierÍÍ¥todayJªIdentifierÍÍ'¨getMonthÂÂÂ¢&&Q°BinaryExpressionÍ:Í\S®CallExpressionÍ:ÍHT°MemberExpressionÍ:ÍFJªIdentifierÍ:Í>¤dateJªIdentifierÍ?ÍF§getDateÂÂÂ£===S®CallExpressionÍMÍ\T°MemberExpressionÍMÍZJªIdentifierÍMÍR¥todayJªIdentifierÍSÍZ§getDateÂÂÂL°MethodDefinitionÍÙÍæÃÂJªIdentifierÍàÍë«isYesterday¦methodM²FunctionExpressionÍëÍæÀÂÂÂ‘JªIdentifierÍìÍğ¤dateK®BlockStatementÍòÍæ’V³VariableDeclarationÍıÍ/‘W²VariableDeclaratorÍÍ.JªIdentifierÍÍ©yesterdayZ­NewExpressionÍÍ.JªIdentifierÍÍ¤Date‘Q°BinaryExpressionÍÍ-S®CallExpressionÍÍ"T°MemberExpressionÍÍ JªIdentifierÍÍ¤DateJªIdentifierÍÍ £nowÂÂÂ¡-O§LiteralÍ%Í-Î&\ ¨86400000¥constU¯ReturnStatementÍ9ÍßQ±LogicalExpressionÍ@ÍŞQ±LogicalExpressionÍ@Í§Q°BinaryExpressionÍ@ÍnS®CallExpressionÍ@ÍRT°MemberExpressionÍ@ÍPJªIdentifierÍ@ÍD¤dateJªIdentifierÍEÍP«getFullYearÂÂÂ£===S®CallExpressionÍWÍnT°MemberExpressionÍWÍlJªIdentifierÍWÍ`©yesterdayJªIdentifierÍaÍl«getFullYearÂÂÂ¢&&Q°BinaryExpressionÍÍ§S®CallExpressionÍÍT°MemberExpressionÍÍŒJªIdentifierÍÍƒ¤dateJªIdentifierÍ„ÍŒ¨getMonthÂÂÂ£===S®CallExpressionÍ“Í§T°MemberExpressionÍ“Í¥JªIdentifierÍ“Íœ©yesterdayJªIdentifierÍÍ¥¨getMonthÂÂÂ¢&&Q°BinaryExpressionÍ¸ÍŞS®CallExpressionÍ¸ÍÆT°MemberExpressionÍ¸ÍÄJªIdentifierÍ¸Í¼¤dateJªIdentifierÍ½ÍÄ§getDateÂÂÂ£===S®CallExpressionÍËÍŞT°MemberExpressionÍËÍÜJªIdentifierÍËÍÔ©yesterdayJªIdentifierÍÕÍÜ§getDateÂÂÂL°MethodDefinitionÍ¢ÍÁÃÂJªIdentifierÍ©Í·®getStartOfWeek¦methodM²FunctionExpressionÍ·ÍÁÀÂÂÂK®BlockStatementÍºÍÁ–V³VariableDeclarationÍÅÍÜ‘W²VariableDeclaratorÍËÍÛJªIdentifierÍËÍÎ£nowZ­NewExpressionÍÑÍÛJªIdentifierÍÕÍÙ¤Date¥constV³VariableDeclarationÍæÍ‘W²VariableDeclaratorÍìÍJªIdentifierÍìÍï£dayPµConditionalExpressionÍòÍQ°BinaryExpressionÍòÍS®CallExpressionÍòÍşT°MemberExpressionÍòÍüJªIdentifierÍòÍõ£nowJªIdentifierÍöÍü¦getDayÂÂÂ£===O§LiteralÍÍ ¡0O§LiteralÍÍ¡7S®CallExpressionÍÍT°MemberExpressionÍÍJªIdentifierÍÍ£nowJªIdentifierÍÍ¦getDayÂÂÂ¥constV³VariableDeclarationÍ"ÍG‘W²VariableDeclaratorÍ(ÍFJªIdentifierÍ(Í,¤diffQ°BinaryExpressionÍ/ÍFQ°BinaryExpressionÍ/ÍBS®CallExpressionÍ/Í<T°MemberExpressionÍ/Í:JªIdentifierÍ/Í2£nowJªIdentifierÍ3Í:§getDateÂÂÂ¡-JªIdentifierÍ?ÍB£day¡+O§LiteralÍEÍF¡1¥constV³VariableDeclarationÍQÍ|‘W²VariableDeclaratorÍWÍ{JªIdentifierÍWÍ]¦mondayZ­NewExpressionÍ`Í{JªIdentifierÍdÍh¤Date‘S®CallExpressionÍiÍzT°MemberExpressionÍiÍtJªIdentifierÍiÍl£nowJªIdentifierÍmÍt§setDateÂÂ‘JªIdentifierÍuÍy¤diffÂ¥const_³ExpressionStatementÍ†Í¢S®CallExpressionÍ†Í¡T°MemberExpressionÍ†Í•JªIdentifierÍ†ÍŒ¦mondayJªIdentifierÍÍ•¨setHoursÂÂ”O§LiteralÍ–Í— ¡0O§LiteralÍ™Íš ¡0O§LiteralÍœÍ ¡0O§LiteralÍŸÍ  ¡0ÂU¯ReturnStatementÍ¬ÍºJªIdentifierÍ³Í¹¦mondayL°MethodDefinitionÍ Í ¨ÃÂJªIdentifierÍ !Í 0¯getStartOfMonth¦methodM²FunctionExpressionÍ 0Í ¨ÀÂÂÂK®BlockStatementÍ 3Í ¨’V³VariableDeclarationÍ >Í U‘W²VariableDeclaratorÍ DÍ TJªIdentifierÍ DÍ G£nowZ­NewExpressionÍ JÍ TJªIdentifierÍ NÍ R¤Date¥constU¯ReturnStatementÍ _Í ¡Z­NewExpressionÍ fÍ  JªIdentifierÍ jÍ n¤Date—S®CallExpressionÍ oÍ €T°MemberExpressionÍ oÍ ~JªIdentifierÍ oÍ r£nowJªIdentifierÍ sÍ ~«getFullYearÂÂÂS®CallExpressionÍ ‚Í T°MemberExpressionÍ ‚Í JªIdentifierÍ ‚Í …£nowJªIdentifierÍ †Í ¨getMonthÂÂÂO§LiteralÍ ’Í “¡1O§LiteralÍ •Í – ¡0O§LiteralÍ ˜Í ™ ¡0O§LiteralÍ ›Í œ ¡0O§LiteralÍ Í Ÿ ¡0L°MethodDefinitionÍ!Í!ÃÂJªIdentifierÍ!Í!®getStartOfYear¦methodM²FunctionExpressionÍ!Í!ÀÂÂÂK®BlockStatementÍ!Í!’V³VariableDeclarationÍ!$Í!;‘W²VariableDeclaratorÍ!*Í!:JªIdentifierÍ!*Í!-£nowZ­NewExpressionÍ!0Í!:JªIdentifierÍ!4Í!8¤Date¥constU¯ReturnStatementÍ!EÍ!zZ­NewExpressionÍ!LÍ!yJªIdentifierÍ!PÍ!T¤Date—S®CallExpressionÍ!UÍ!fT°MemberExpressionÍ!UÍ!dJªIdentifierÍ!UÍ!X£nowJªIdentifierÍ!YÍ!d«getFullYearÂÂÂO§LiteralÍ!hÍ!i ¡0O§LiteralÍ!kÍ!l¡1O§LiteralÍ!nÍ!o ¡0O§LiteralÍ!qÍ!r ¡0O§LiteralÍ!tÍ!u ¡0O§LiteralÍ!wÍ!x ¡0L°MethodDefinitionÍ!ÆÍ"ÃÂJªIdentifierÍ!ÍÍ!Ô§padZero¦methodM²FunctionExpressionÍ!ÔÍ"ÀÂÂÂ‘JªIdentifierÍ!ÕÍ!Ø£numK®BlockStatementÍ!ÚÍ"‘U¯ReturnStatementÍ!åÍ"PµConditionalExpressionÍ!ìÍ"Q°BinaryExpressionÍ!ìÍ!ôJªIdentifierÍ!ìÍ!ï£num¡<O§LiteralÍ!òÍ!ô
+¢10[¯TemplateLiteralÍ!÷Í" ‘JªIdentifierÍ!ûÍ!ş£num’\¯TemplateElementÍ!øÍ!ù]¡0¡0Â\¯TemplateElementÍ!ÿÍ!ÿ]  ÃS®CallExpressionÍ"Í"T°MemberExpressionÍ"Í"JªIdentifierÍ"Í"£numJªIdentifierÍ"Í"¨toStringÂÂÂÀ

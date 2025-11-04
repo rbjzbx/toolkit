@@ -1,0 +1,28 @@
+{
+  "modulePathMap": {
+    "entry": "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\entry",
+    "toolkit_core": "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core"
+  },
+  "compileMode": "esmodule",
+  "projectRootPath": "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main",
+  "nodeModulesPath": "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core\\build\\default\\intermediates\\loader_out\\default\\node_modules",
+  "byteCodeHarInfo": {},
+  "declarationEntry": [],
+  "moduleName": "toolkit_core",
+  "hspNameOhmMap": {},
+  "harNameOhmMap": {},
+  "packageManagerType": "ohpm",
+  "compileEntry": [
+    "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core\\src\\main\\ets\\constants\\CommonConstants.ets",
+    "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core\\src\\main\\ets\\utils\\DateUtils.ets",
+    "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core\\src\\main\\ets\\utils\\DeviceInfo.ets",
+    "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core\\src\\main\\ets\\utils\\JsonConverter.ets",
+    "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core\\src\\main\\ets\\utils\\MathKit.ets",
+    "C:\\Users\\11386\\Downloads\\toolkit-main\\toolkit-main\\toolkit_core\\src\\main\\ets\\utils\\StringUtils.ets"
+  ],
+  "otherCompileFiles": [],
+  "dynamicImportLibInfo": {},
+  "routerMap": [],
+  "hspResourcesMap": {},
+  "updateVersionInfo": {}
+}

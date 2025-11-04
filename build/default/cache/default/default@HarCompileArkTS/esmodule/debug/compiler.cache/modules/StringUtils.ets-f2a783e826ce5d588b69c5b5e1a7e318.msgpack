@@ -1,0 +1,939 @@
+Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚ"¹/*
+ * Copyright (c) 2025 mqxu
+ * toolkit_core is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ */
+import util from '@ohos.util';
+/**
+ * å­—ç¬¦ä¸²å·¥å…·ç±»
+ * æä¾› UUID ç”Ÿæˆã€æ ¼å¼æ ¡éªŒã€Base64 ç¼–è§£ç ã€æ•°æ®è„±æ•ç­‰åŠŸèƒ½
+ *
+ * @author mqxu
+ * @since 2025-11-01
+ * @version 0.1.0
+ */
+export class StringUtils {
+    /**
+     * ç”Ÿæˆ UUID (åŸºäºæ—¶é—´æˆ³ + éšæœºæ•°)
+     * ç”¨äºç”Ÿæˆç”¨æˆ·å”¯ä¸€æ ‡è¯†ã€è®¾å¤‡ ID ç­‰
+     *
+     * @returns {string} UUID å­—ç¬¦ä¸² (æ ¼å¼: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx)
+     *
+     * @example
+    * ```
+     * const userId = StringUtils.generateUUID();
+     * // è¾“å‡º: "550e8400-e29b-41d4-a716-446655440000"
+     * ```
+     */
+    static generateUUID() {
+        const chars = '0123456789abcdef';
+        let uuid = '';
+        for (let i = 0; i < 36; i++) {
+            if (i === 8 || i === 13 || i === 18 || i === 23) {
+                uuid += '-';
+            }
+            else if (i === 14) {
+                uuid += '4';
+            }
+            else if (i === 19) {
+                uuid += chars.charAt(Math.floor(Math.random() * 4) + 8);
+            }
+            else {
+                uuid += chars.charAt(Math.floor(Math.random() * 16));
+            }
+        }
+        return uuid;
+    }
+    /**
+     * æ ¡éªŒé‚®ç®±æ ¼å¼
+     *
+     * @param {string} email - å¾…æ ¡éªŒçš„é‚®ç®±åœ°å€
+     * @returns {boolean} æ˜¯å¦ä¸ºåˆæ³•é‚®ç®±æ ¼å¼
+     *
+     * @example
+    * ```
+     * StringUtils.isEmail('test@example.com'); // true
+     * StringUtils.isEmail('invalid-email');     // false
+     * ```
+     */
+    static isEmail(email) {
+        if (!email) {
+            return false;
+        }
+        const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        return emailRegex.test(email);
+    }
+    /**
+     * æ ¡éªŒæ‰‹æœºå·æ ¼å¼ (ä¸­å›½å¤§é™† 11 ä½)
+     *
+     * @param {string} phone - å¾…æ ¡éªŒçš„æ‰‹æœºå·
+     * @returns {boolean} æ˜¯å¦ä¸ºåˆæ³•æ‰‹æœºå·
+     *
+     * @example
+    * ```
+     * StringUtils.isPhone('13812345678'); // true
+     * StringUtils.isPhone('12345');        // false
+     * ```
+     */
+    static isPhone(phone) {
+        if (!phone) {
+            return false;
+        }
+        const phoneRegex = /^1[3-9]\d{9}$/;
+        return phoneRegex.test(phone);
+    }
+    /**
+     * æ‰‹æœºå·è„±æ•å¤„ç†
+     * ç”¨äºéšç§ä¿æŠ¤,æ˜¾ç¤ºæ—¶éšè—ä¸­é—´ 4 ä½
+     *
+     * @param {string} phone - åŸå§‹æ‰‹æœºå·
+     * @returns {string} è„±æ•åçš„æ‰‹æœºå·
+     *
+     * @example
+    * ```
+     * StringUtils.maskPhone('13812345678'); // "138****5678"
+     * ```
+     */
+    static maskPhone(phone) {
+        if (!phone || phone.length !== 11) {
+            return phone;
+        }
+        return phone.substring(0, 3) + '****' + phone.substring(7);
+    }
+    /**
+     * é‚®ç®±è„±æ•å¤„ç†
+     * éšè— @ ç¬¦å·å‰çš„éƒ¨åˆ†å­—ç¬¦
+     *
+     * @param {string} email - åŸå§‹é‚®ç®±
+     * @returns {string} è„±æ•åçš„é‚®ç®±
+     *
+     * @example
+    * ```
+     * StringUtils.maskEmail('test@example.com'); // "t***@example.com"
+     * ```
+     */
+    static maskEmail(email) {
+        if (!email || !email.includes('@')) {
+            return email;
+        }
+        const parts = email.split('@');
+        const name = parts[0];
+        const domain = parts[1];
+        if (name.length <= 1) {
+            return email;
+        }
+        const maskedName = name.charAt(0) + '***';
+        return `${maskedName}@${domain}`;
+    }
+    /**
+     * Base64 ç¼–ç 
+     *
+     * @param {string} str - å¾…ç¼–ç çš„å­—ç¬¦ä¸²
+     * @returns {string} Base64 ç¼–ç åçš„å­—ç¬¦ä¸²
+     *
+     * @example
+    * ```
+     * StringUtils.base64Encode('Hello World'); // "SGVsbG8gV29ybGQ="
+     * ```
+     */
+    static base64Encode(str) {
+        if (!str) {
+            return '';
+        }
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+        let output = '';
+        let i = 0;
+        const textEncoder = new util.TextEncoder();
+        const bytes = textEncoder.encodeInto(str);
+        while (i < bytes.length) {
+            const chr1 = bytes[i++];
+            const chr2 = i < bytes.length ? bytes[i++] : Number.NaN;
+            const chr3 = i < bytes.length ? bytes[i++] : Number.NaN;
+            const enc1 = chr1 >> 2;
+            const enc2 = ((chr1 & 3) << 4) | (chr2 >> 4);
+            let enc3 = ((chr2 & 15) << 2) | (chr3 >> 6);
+            let enc4 = chr3 & 63;
+            if (isNaN(chr2)) {
+                enc3 = enc4 = 64;
+            }
+            else if (isNaN(chr3)) {
+                enc4 = 64;
+            }
+            output += chars.charAt(enc1) + chars.charAt(enc2) +
+                chars.charAt(enc3) + chars.charAt(enc4);
+        }
+        return output;
+    }
+    /**
+     * Base64 è§£ç 
+     *
+     * @param {string} str - Base64 ç¼–ç çš„å­—ç¬¦ä¸²
+     * @returns {string} è§£ç åçš„å­—ç¬¦ä¸²
+     *
+     * @example
+    * ```
+     * StringUtils.base64Decode('SGVsbG8gV29ybGQ='); // "Hello World"
+     * ```
+     */
+    static base64Decode(str) {
+        if (!str) {
+            return '';
+        }
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+        let i = 0;
+        str = str.replace(/[^A-Za-z0-9+/=]/g, '');
+        const bytes = [];
+        while (i < str.length) {
+            const enc1 = chars.indexOf(str.charAt(i++));
+            const enc2 = chars.indexOf(str.charAt(i++));
+            const enc3 = chars.indexOf(str.charAt(i++));
+            const enc4 = chars.indexOf(str.charAt(i++));
+            const chr1 = (enc1 << 2) | (enc2 >> 4);
+            const chr2 = ((enc2 & 15) << 4) | (enc3 >> 2);
+            const chr3 = ((enc3 & 3) << 6) | enc4;
+            bytes.push(chr1);
+            if (enc3 !== 64) {
+                bytes.push(chr2);
+            }
+            if (enc4 !== 64) {
+                bytes.push(chr3);
+            }
+        }
+        const textDecoder = new util.TextDecoder();
+        return textDecoder.decodeToString(new Uint8Array(bytes));
+    }
+    /**
+     * åˆ¤æ–­å­—ç¬¦ä¸²æ˜¯å¦ä¸ºç©ºæˆ–ä»…åŒ…å«ç©ºæ ¼
+     *
+     * @param {string} str - å¾…åˆ¤æ–­çš„å­—ç¬¦ä¸²
+     * @returns {boolean} æ˜¯å¦ä¸ºç©º
+     *
+     * @example
+    * ```
+     * StringUtils.isEmpty('');      // true
+     * StringUtils.isEmpty('   ');   // true
+     * StringUtils.isEmpty('hello'); // false
+     * ```
+     */
+    static isEmpty(str) {
+        return !str || str.trim().length === 0;
+    }
+    /**
+     * åˆ¤æ–­å­—ç¬¦ä¸²æ˜¯å¦ä¸ä¸ºç©º
+     *
+     * @param {string} str - å¾…åˆ¤æ–­çš„å­—ç¬¦ä¸²
+     * @returns {boolean} æ˜¯å¦ä¸ä¸ºç©º
+     */
+    static isNotEmpty(str) {
+        return !StringUtils.isEmpty(str);
+    }
+    /**
+     * å­—ç¬¦ä¸²æˆªå–å¹¶æ·»åŠ çœç•¥å·
+     * ç”¨äºæ ‡é¢˜ã€æè¿°ç­‰æ–‡æœ¬çš„æˆªæ–­æ˜¾ç¤º
+     *
+     * @param {string} str - åŸå§‹å­—ç¬¦ä¸²
+     * @param {number} maxLength - æœ€å¤§é•¿åº¦
+     * @param {string} suffix - çœç•¥å·åç¼€ (é»˜è®¤: "...")
+     * @returns {string} æˆªå–åçš„å­—ç¬¦ä¸²
+     *
+     * @example
+    * ```
+     * StringUtils.truncate('è¿™æ˜¯ä¸€æ®µå¾ˆé•¿çš„æ–‡å­—', 5); // "è¿™æ˜¯ä¸€æ®µå¾ˆ..."
+     * ```
+     */
+    static truncate(str, maxLength, suffix = '...') {
+        if (!str || str.length <= maxLength) {
+            return str;
+        }
+        return str.substring(0, maxLength) + suffix;
+    }
+    /**
+     * ç§»é™¤ HTML æ ‡ç­¾
+     * ç”¨äºå¯Œæ–‡æœ¬å†…å®¹çš„çº¯æ–‡æœ¬æå–
+     *
+     * @param {string} html - HTML å­—ç¬¦ä¸²
+     * @returns {string} çº¯æ–‡æœ¬å†…å®¹
+     *
+     * @example
+    * ```
+     * StringUtils.stripHtml('<p>Hello</p>'); // "Hello"
+     * ```
+     */
+    static stripHtml(html) {
+        if (!html) {
+            return '';
+        }
+        return html.replace(/<[^>]*>/g, '');
+    }
+    /**
+     * é¦–å­—æ¯å¤§å†™
+     *
+     * @param {string} str - åŸå§‹å­—ç¬¦ä¸²
+     * @returns {string} é¦–å­—æ¯å¤§å†™åçš„å­—ç¬¦ä¸²
+     *
+     * @example
+    * ```
+     * StringUtils.capitalize('hello'); // "Hello"
+     * ```
+     */
+    static capitalize(str) {
+        if (!str) {
+            return '';
+        }
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+}
+//# sourceMappingURL=StringUtils.js.mapÂ‘ÙV hvigor_ignore_D:_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.util.d.tsÙbC:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_core\src\main\ets\utils\StringUtils.etsÔrBœªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo°belongModulePath§checker¬shouldEmitJs¯hostModulesInfo¬toolkit_coreÃÂÙ?C:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_coreÙ2C:\Users\11386\Downloads\toolkit-main\toolkit-main»@harmonyos_sxw/toolkit_core¥1.0.0Ô  Ù?C:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_coreÔrCÜ ®¬getNodeCount²getIdentifierCount®getSymbolCount¬getTypeCountµgetInstantiationCountµgetRelationCacheSizes±isUndefinedSymbol±isArgumentsSymbol¯isUnknownSymbol¯getMergedSymbol®getDiagnostics´getGlobalDiagnostics´getRecursionIdentity¶getUnmatchedProperties¹getTypeOfSymbolAtLocation¯getTypeOfSymbolÙ(getSymbolsOfParameterPropertyDeclaration·getDeclaredTypeOfSymbol³getPropertiesOfType±getPropertyOfTypeÙ"getPrivateIdentifierPropertyOfType·getTypeOfPropertyOfType²getIndexInfoOfType³getIndexInfosOfTypeºgetIndexInfosOfIndexSymbol³getSignaturesOfType²getIndexTypeOfType¬getIndexType¬getBaseTypes¸getBaseTypeOfLiteralType®getWidenedType³getTypeFromTypeNode°getParameterTypeÙ$getParameterIdentifierNameAtPosition¸getPromisedTypeOfPromise®getAwaitedType¸getReturnTypeOfSignature®isNullableType¯getNullableType²getNonNullableType²getNonOptionalType°getTypeArguments®typeToTypeNodeÙ$indexInfoToIndexSignatureDeclaration¿signatureToSignatureDeclaration²symbolToEntityName²symbolToExpression¬symbolToNodeÙ!symbolToTypeParameterDeclarations¼symbolToParameterDeclarationºtypeParameterToDeclaration±getSymbolsInScope³getSymbolAtLocation·getIndexInfosAtLocationÙ!getShorthandAssignmentValueSymbolÙ#getExportSpecifierLocalTargetSymbol·getExportSymbolOfSymbol±getTypeAtLocationÙ tryGetTypeAtLocationWithoutCheckºgetTypeOfAssignmentPatternÙ*getPropertySymbolOfDestructuringAssignment±signatureToString¬typeToString®symbolToStringµtypePredicateToString®writeSignature©writeType«writeSymbol²writeTypePredicate¼getAugmentedPropertiesOfType®getRootSymbols²getSymbolOfExpando±getContextualTypeÙ(getContextualTypeForObjectLiteralElementÙ#getContextualTypeForArgumentAtIndexÙ getContextualTypeForJsxAttribute²isContextSensitiveÙ!getTypeOfPropertyOfContextualTypeµgetFullyQualifiedNameÙ#tryGetResolvedSignatureWithoutCheck´getResolvedSignatureÙ/getResolvedSignatureForStringLiteralCompletionsÙ$getResolvedSignatureForSignatureHelpµgetExpandedParameters¹hasEffectiveRestParameterºcontainsArgumentsReference°getConstantValueµisValidPropertyAccessÙ#isValidPropertyAccessForCompletions»getSignatureFromDeclarationºisImplementationOfOverload¹getImmediateAliasedSymbol°getAliasedSymbol¯getEmitResolver²getExportsOfModule¿getExportsAndPropertiesOfModuleÙ forEachExportAndPropertyOfModule¯getSymbolWalker±getAmbientModules¹getJsxIntrinsicTagNamesAt³isOptionalParameter»tryGetMemberInModuleExportsÙ(tryGetMemberInModuleExportsAndProperties´tryFindAmbientModuleÙ(tryFindAmbientModuleWithoutAugmentations¯getApparentType¬getUnionType²isTypeAssignableTo³createAnonymousType¯createSignature¬createSymbol¯createIndexInfoªgetAnyType­getStringType­getNumberType±createPromiseType¯createArrayType¹getElementTypeOfArrayType®getBooleanType¬getFalseType«getTrueType«getVoidType°getUndefinedType«getNullType¯getESSymbolType¬getNeverType¯getOptionalType®getPromiseType²getPromiseLikeType´getAsyncIterableType²isSymbolAccessible«isArrayType«isTupleType¯isArrayLikeTypeÙ#isTypeInvalidDueToUnionDiscriminantºgetExactOptionalProperties¿getAllPossiblePropertiesOfTypesÙ(getSuggestedSymbolForNonexistentPropertyÙ#getSuggestionForNonexistentPropertyÙ,getSuggestedSymbolForNonexistentJSXAttributeÙ&getSuggestedSymbolForNonexistentSymbolÙ!getSuggestionForNonexistentSymbolÙ&getSuggestedSymbolForNonexistentModuleÙ!getSuggestionForNonexistentExportÙ+getSuggestedSymbolForNonexistentClassMember·getBaseConstraintOfType»getDefaultFromTypeParameter«resolveName¯getJsxNamespaceµgetJsxFragmentFactory¸getAccessibleSymbolChain»getTypePredicateOfSignature¹resolveExternalModuleName»resolveExternalModuleSymbol°tryGetThisTypeAt¹getTypeArgumentConstraint¸getSuggestionDiagnostics¸runWithCancellationTokenÙ3getLocalTypeParametersOfClassOrInterfaceOrTypeAlias´isDeclarationVisible´isPropertyAccessible»getTypeOnlyAliasDeclaration¿getMemberOverrideModifierStatusÙ!isTypeParameterPossiblyReferenced²getConstEnumRelate´clearConstEnumRelateµdeleteConstEnumRelateÙ$getTypeArgumentsForResolvedSignatureµgetCheckedSourceFilesÙ"collectHaveTsNoCheckFilesForLinter·clearQualifiedNameCache®isStaticRecord²isStaticSourceFile³createIntrinsicTypeÔ  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ã‘ÔrD’²hostDependencyName®hostModuleNameÙ ./src/main/ets/utils/StringUtils¬toolkit_coreÃÚ/*
+ * Copyright (c) 2025 mqxu
+ * toolkit_core is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ */
+
+import util from '@ohos.util';
+
+/**
+ * å­—ç¬¦ä¸²å·¥å…·ç±»
+ * æä¾› UUID ç”Ÿæˆã€æ ¼å¼æ ¡éªŒã€Base64 ç¼–è§£ç ã€æ•°æ®è„±æ•ç­‰åŠŸèƒ½
+ *
+ * @author mqxu
+ * @since 2025-11-01
+ * @version 0.1.0
+ */
+export class StringUtils {
+  /**
+   * ç”Ÿæˆ UUID (åŸºäºæ—¶é—´æˆ³ + éšæœºæ•°)
+   * ç”¨äºç”Ÿæˆç”¨æˆ·å”¯ä¸€æ ‡è¯†ã€è®¾å¤‡ ID ç­‰
+   *
+   * @returns {string} UUID å­—ç¬¦ä¸² (æ ¼å¼: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx)
+   *
+   * @example
+  * ```
+   * const userId = StringUtils.generateUUID();
+   * // è¾“å‡º: "550e8400-e29b-41d4-a716-446655440000"
+   * ```
+   */
+  static generateUUID(): string {
+    const chars = '0123456789abcdef';
+    let uuid = '';
+
+    for (let i = 0; i < 36; i++) {
+      if (i === 8 || i === 13 || i === 18 || i === 23) {
+        uuid += '-';
+      } else if (i === 14) {
+        uuid += '4';
+      } else if (i === 19) {
+        uuid += chars.charAt(Math.floor(Math.random() * 4) + 8);
+      } else {
+        uuid += chars.charAt(Math.floor(Math.random() * 16));
+      }
+    }
+
+    return uuid;
+  }
+
+  /**
+   * æ ¡éªŒé‚®ç®±æ ¼å¼
+   *
+   * @param {string} email - å¾…æ ¡éªŒçš„é‚®ç®±åœ°å€
+   * @returns {boolean} æ˜¯å¦ä¸ºåˆæ³•é‚®ç®±æ ¼å¼
+   *
+   * @example
+  * ```
+   * StringUtils.isEmail('test@example.com'); // true
+   * StringUtils.isEmail('invalid-email');     // false
+   * ```
+   */
+  static isEmail(email: string): boolean {
+    if (!email) {
+      return false;
+    }
+    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email);
+  }
+
+  /**
+   * æ ¡éªŒæ‰‹æœºå·æ ¼å¼ (ä¸­å›½å¤§é™† 11 ä½)
+   *
+   * @param {string} phone - å¾…æ ¡éªŒçš„æ‰‹æœºå·
+   * @returns {boolean} æ˜¯å¦ä¸ºåˆæ³•æ‰‹æœºå·
+   *
+   * @example
+  * ```
+   * StringUtils.isPhone('13812345678'); // true
+   * StringUtils.isPhone('12345');        // false
+   * ```
+   */
+  static isPhone(phone: string): boolean {
+    if (!phone) {
+      return false;
+    }
+    const phoneRegex = /^1[3-9]\d{9}$/;
+    return phoneRegex.test(phone);
+  }
+
+  /**
+   * æ‰‹æœºå·è„±æ•å¤„ç†
+   * ç”¨äºéšç§ä¿æŠ¤,æ˜¾ç¤ºæ—¶éšè—ä¸­é—´ 4 ä½
+   *
+   * @param {string} phone - åŸå§‹æ‰‹æœºå·
+   * @returns {string} è„±æ•åçš„æ‰‹æœºå·
+   *
+   * @example
+  * ```
+   * StringUtils.maskPhone('13812345678'); // "138****5678"
+   * ```
+   */
+  static maskPhone(phone: string): string {
+    if (!phone || phone.length !== 11) {
+      return phone;
+    }
+    return phone.substring(0, 3) + '****' + phone.substring(7);
+  }
+
+  /**
+   * é‚®ç®±è„±æ•å¤„ç†
+   * éšè— @ ç¬¦å·å‰çš„éƒ¨åˆ†å­—ç¬¦
+   *
+   * @param {string} email - åŸå§‹é‚®ç®±
+   * @returns {string} è„±æ•åçš„é‚®ç®±
+   *
+   * @example
+  * ```
+   * StringUtils.maskEmail('test@example.com'); // "t***@example.com"
+   * ```
+   */
+  static maskEmail(email: string): string {
+    if (!email || !email.includes('@')) {
+      return email;
+    }
+    const parts = email.split('@');
+    const name = parts[0];
+    const domain = parts[1];
+    if (name.length <= 1) {
+      return email;
+    }
+    const maskedName = name.charAt(0) + '***';
+    return `${maskedName}@${domain}`;
+  }
+
+  /**
+   * Base64 ç¼–ç 
+   *
+   * @param {string} str - å¾…ç¼–ç çš„å­—ç¬¦ä¸²
+   * @returns {string} Base64 ç¼–ç åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.base64Encode('Hello World'); // "SGVsbG8gV29ybGQ="
+   * ```
+   */
+  static base64Encode(str: string): string {
+    if (!str) {
+      return '';
+    }
+
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+    let output = '';
+    let i = 0;
+
+    const textEncoder = new util.TextEncoder();
+    const bytes = textEncoder.encodeInto(str);
+
+    while (i < bytes.length) {
+      const chr1 = bytes[i++];
+      const chr2 = i < bytes.length ? bytes[i++] : Number.NaN;
+      const chr3 = i < bytes.length ? bytes[i++] : Number.NaN;
+
+      const enc1 = chr1 >> 2;
+      const enc2 = ((chr1 & 3) << 4) | (chr2 >> 4);
+      let enc3 = ((chr2 & 15) << 2) | (chr3 >> 6);
+      let enc4 = chr3 & 63;
+
+      if (isNaN(chr2)) {
+        enc3 = enc4 = 64;
+      } else if (isNaN(chr3)) {
+        enc4 = 64;
+      }
+
+      output += chars.charAt(enc1) + chars.charAt(enc2) +
+      chars.charAt(enc3) + chars.charAt(enc4);
+    }
+
+    return output;
+  }
+
+  /**
+   * Base64 è§£ç 
+   *
+   * @param {string} str - Base64 ç¼–ç çš„å­—ç¬¦ä¸²
+   * @returns {string} è§£ç åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.base64Decode('SGVsbG8gV29ybGQ='); // "Hello World"
+   * ```
+   */
+  static base64Decode(str: string): string {
+    if (!str) {
+      return '';
+    }
+
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+    let i = 0;
+
+    str = str.replace(/[^A-Za-z0-9+/=]/g, '');
+
+    const bytes: number[] = [];
+
+    while (i < str.length) {
+      const enc1 = chars.indexOf(str.charAt(i++));
+      const enc2 = chars.indexOf(str.charAt(i++));
+      const enc3 = chars.indexOf(str.charAt(i++));
+      const enc4 = chars.indexOf(str.charAt(i++));
+
+      const chr1 = (enc1 << 2) | (enc2 >> 4);
+      const chr2 = ((enc2 & 15) << 4) | (enc3 >> 2);
+      const chr3 = ((enc3 & 3) << 6) | enc4;
+
+      bytes.push(chr1);
+      if (enc3 !== 64) {
+        bytes.push(chr2);
+      }
+      if (enc4 !== 64) {
+        bytes.push(chr3);
+      }
+    }
+
+    const textDecoder = new util.TextDecoder();
+    return textDecoder.decodeToString(new Uint8Array(bytes));
+  }
+
+  /**
+   * åˆ¤æ–­å­—ç¬¦ä¸²æ˜¯å¦ä¸ºç©ºæˆ–ä»…åŒ…å«ç©ºæ ¼
+   *
+   * @param {string} str - å¾…åˆ¤æ–­çš„å­—ç¬¦ä¸²
+   * @returns {boolean} æ˜¯å¦ä¸ºç©º
+   *
+   * @example
+  * ```
+   * StringUtils.isEmpty('');      // true
+   * StringUtils.isEmpty('   ');   // true
+   * StringUtils.isEmpty('hello'); // false
+   * ```
+   */
+  static isEmpty(str: string | null | undefined): boolean {
+    return !str || str.trim().length === 0;
+  }
+
+  /**
+   * åˆ¤æ–­å­—ç¬¦ä¸²æ˜¯å¦ä¸ä¸ºç©º
+   *
+   * @param {string} str - å¾…åˆ¤æ–­çš„å­—ç¬¦ä¸²
+   * @returns {boolean} æ˜¯å¦ä¸ä¸ºç©º
+   */
+  static isNotEmpty(str: string | null | undefined): boolean {
+    return !StringUtils.isEmpty(str);
+  }
+
+  /**
+   * å­—ç¬¦ä¸²æˆªå–å¹¶æ·»åŠ çœç•¥å·
+   * ç”¨äºæ ‡é¢˜ã€æè¿°ç­‰æ–‡æœ¬çš„æˆªæ–­æ˜¾ç¤º
+   *
+   * @param {string} str - åŸå§‹å­—ç¬¦ä¸²
+   * @param {number} maxLength - æœ€å¤§é•¿åº¦
+   * @param {string} suffix - çœç•¥å·åç¼€ (é»˜è®¤: "...")
+   * @returns {string} æˆªå–åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.truncate('è¿™æ˜¯ä¸€æ®µå¾ˆé•¿çš„æ–‡å­—', 5); // "è¿™æ˜¯ä¸€æ®µå¾ˆ..."
+   * ```
+   */
+  static truncate(str: string, maxLength: number, suffix: string = '...'): string {
+    if (!str || str.length <= maxLength) {
+      return str;
+    }
+    return str.substring(0, maxLength) + suffix;
+  }
+
+  /**
+   * ç§»é™¤ HTML æ ‡ç­¾
+   * ç”¨äºå¯Œæ–‡æœ¬å†…å®¹çš„çº¯æ–‡æœ¬æå–
+   *
+   * @param {string} html - HTML å­—ç¬¦ä¸²
+   * @returns {string} çº¯æ–‡æœ¬å†…å®¹
+   *
+   * @example
+  * ```
+   * StringUtils.stripHtml('<p>Hello</p>'); // "Hello"
+   * ```
+   */
+  static stripHtml(html: string): string {
+    if (!html) {
+      return '';
+    }
+    return html.replace(/<[^>]*>/g, '');
+  }
+
+  /**
+   * é¦–å­—æ¯å¤§å†™
+   *
+   * @param {string} str - åŸå§‹å­—ç¬¦ä¸²
+   * @returns {string} é¦–å­—æ¯å¤§å†™åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.capitalize('hello'); // "Hello"
+   * ```
+   */
+  static capitalize(str: string): string {
+    if (!str) {
+      return '';
+    }
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+}
+ÔrE•§version¨mappings¥names§sources®sourcesContentÜ$‘”    ‘”  
+‘”   ‘”   ‘”  ‘”   ‘”  ‘”  "‘”  #‘”  (‘”  *‘”  ,‘”  -‘”  .‘”  .‘”  /‘”  0‘”  1‘”  3‘”  6‘”  ÌA‘”  ÌD‘”  ÌE‘”  ÌG‘”  ÌJ‘”  ÌU‘”  ÌX‘”  ÌY‘”  Ì[‘”  Ì^‘”  Ìi‘”  Ìl‘”  Ìm‘”  Ìn‘”  Ìq‘”  Ì|‘”  Ì‘”  Ì€‘”  Ì‚‘”  Ìƒ‘”  Ì„‘”  Ì…‘”  Ì†‘”  Ìˆ‘”  Ì‹‘”  Ì•‘”  Ì˜‘”  Ì™‘”  ÌŸ‘”  Ì¢‘”  Ì£‘”  Ì§‘”  Ì¨‘”  Ì©‘”  Ìª‘”  Ì¬‘”  Ì­‘”  Ì®‘”  Ì®‘”  Ì°‘”  Ì²‘”  Ì³‘”  Ì´‘”  Ì¶‘”  Ì¹‘”  ÌÃ‘”  ÌÆ‘”  ÌÇ‘”  ÌĞ‘”  ÌÑ‘”  ÌÒ‘”  ÌÓ‘”  ÌÔ‘”  ÌÖ‘”  Ì×‘”  ÌØ‘”  ÌÚ‘”  ÌÜ‘”  Ìİ‘”  Ìß‘”  Ìà‘”  Ìá‘”  Ìã‘”  Ìç‘”  Ìó‘”  Ìø‘”  Ìı‘”  Ìÿ‘”  Í‘”  Í‘”  Í‘”  Í‘”  Í‘”  Í"‘”  Í%‘”  Í&‘”  Í*‘”  Í4‘”  Í7‘”  Í8‘”  Í9‘”  Í;‘ÙbC:\Users\11386\Downloads\toolkit-main\toolkit-main\toolkit_core\src\main\ets\utils\StringUtils.ets‘Ú/*
+ * Copyright (c) 2025 mqxu
+ * toolkit_core is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ */
+
+import util from '@ohos.util';
+
+/**
+ * å­—ç¬¦ä¸²å·¥å…·ç±»
+ * æä¾› UUID ç”Ÿæˆã€æ ¼å¼æ ¡éªŒã€Base64 ç¼–è§£ç ã€æ•°æ®è„±æ•ç­‰åŠŸèƒ½
+ *
+ * @author mqxu
+ * @since 2025-11-01
+ * @version 0.1.0
+ */
+export class StringUtils {
+  /**
+   * ç”Ÿæˆ UUID (åŸºäºæ—¶é—´æˆ³ + éšæœºæ•°)
+   * ç”¨äºç”Ÿæˆç”¨æˆ·å”¯ä¸€æ ‡è¯†ã€è®¾å¤‡ ID ç­‰
+   *
+   * @returns {string} UUID å­—ç¬¦ä¸² (æ ¼å¼: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx)
+   *
+   * @example
+  * ```
+   * const userId = StringUtils.generateUUID();
+   * // è¾“å‡º: "550e8400-e29b-41d4-a716-446655440000"
+   * ```
+   */
+  static generateUUID(): string {
+    const chars = '0123456789abcdef';
+    let uuid = '';
+
+    for (let i = 0; i < 36; i++) {
+      if (i === 8 || i === 13 || i === 18 || i === 23) {
+        uuid += '-';
+      } else if (i === 14) {
+        uuid += '4';
+      } else if (i === 19) {
+        uuid += chars.charAt(Math.floor(Math.random() * 4) + 8);
+      } else {
+        uuid += chars.charAt(Math.floor(Math.random() * 16));
+      }
+    }
+
+    return uuid;
+  }
+
+  /**
+   * æ ¡éªŒé‚®ç®±æ ¼å¼
+   *
+   * @param {string} email - å¾…æ ¡éªŒçš„é‚®ç®±åœ°å€
+   * @returns {boolean} æ˜¯å¦ä¸ºåˆæ³•é‚®ç®±æ ¼å¼
+   *
+   * @example
+  * ```
+   * StringUtils.isEmail('test@example.com'); // true
+   * StringUtils.isEmail('invalid-email');     // false
+   * ```
+   */
+  static isEmail(email: string): boolean {
+    if (!email) {
+      return false;
+    }
+    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email);
+  }
+
+  /**
+   * æ ¡éªŒæ‰‹æœºå·æ ¼å¼ (ä¸­å›½å¤§é™† 11 ä½)
+   *
+   * @param {string} phone - å¾…æ ¡éªŒçš„æ‰‹æœºå·
+   * @returns {boolean} æ˜¯å¦ä¸ºåˆæ³•æ‰‹æœºå·
+   *
+   * @example
+  * ```
+   * StringUtils.isPhone('13812345678'); // true
+   * StringUtils.isPhone('12345');        // false
+   * ```
+   */
+  static isPhone(phone: string): boolean {
+    if (!phone) {
+      return false;
+    }
+    const phoneRegex = /^1[3-9]\d{9}$/;
+    return phoneRegex.test(phone);
+  }
+
+  /**
+   * æ‰‹æœºå·è„±æ•å¤„ç†
+   * ç”¨äºéšç§ä¿æŠ¤,æ˜¾ç¤ºæ—¶éšè—ä¸­é—´ 4 ä½
+   *
+   * @param {string} phone - åŸå§‹æ‰‹æœºå·
+   * @returns {string} è„±æ•åçš„æ‰‹æœºå·
+   *
+   * @example
+  * ```
+   * StringUtils.maskPhone('13812345678'); // "138****5678"
+   * ```
+   */
+  static maskPhone(phone: string): string {
+    if (!phone || phone.length !== 11) {
+      return phone;
+    }
+    return phone.substring(0, 3) + '****' + phone.substring(7);
+  }
+
+  /**
+   * é‚®ç®±è„±æ•å¤„ç†
+   * éšè— @ ç¬¦å·å‰çš„éƒ¨åˆ†å­—ç¬¦
+   *
+   * @param {string} email - åŸå§‹é‚®ç®±
+   * @returns {string} è„±æ•åçš„é‚®ç®±
+   *
+   * @example
+  * ```
+   * StringUtils.maskEmail('test@example.com'); // "t***@example.com"
+   * ```
+   */
+  static maskEmail(email: string): string {
+    if (!email || !email.includes('@')) {
+      return email;
+    }
+    const parts = email.split('@');
+    const name = parts[0];
+    const domain = parts[1];
+    if (name.length <= 1) {
+      return email;
+    }
+    const maskedName = name.charAt(0) + '***';
+    return `${maskedName}@${domain}`;
+  }
+
+  /**
+   * Base64 ç¼–ç 
+   *
+   * @param {string} str - å¾…ç¼–ç çš„å­—ç¬¦ä¸²
+   * @returns {string} Base64 ç¼–ç åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.base64Encode('Hello World'); // "SGVsbG8gV29ybGQ="
+   * ```
+   */
+  static base64Encode(str: string): string {
+    if (!str) {
+      return '';
+    }
+
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+    let output = '';
+    let i = 0;
+
+    const textEncoder = new util.TextEncoder();
+    const bytes = textEncoder.encodeInto(str);
+
+    while (i < bytes.length) {
+      const chr1 = bytes[i++];
+      const chr2 = i < bytes.length ? bytes[i++] : Number.NaN;
+      const chr3 = i < bytes.length ? bytes[i++] : Number.NaN;
+
+      const enc1 = chr1 >> 2;
+      const enc2 = ((chr1 & 3) << 4) | (chr2 >> 4);
+      let enc3 = ((chr2 & 15) << 2) | (chr3 >> 6);
+      let enc4 = chr3 & 63;
+
+      if (isNaN(chr2)) {
+        enc3 = enc4 = 64;
+      } else if (isNaN(chr3)) {
+        enc4 = 64;
+      }
+
+      output += chars.charAt(enc1) + chars.charAt(enc2) +
+      chars.charAt(enc3) + chars.charAt(enc4);
+    }
+
+    return output;
+  }
+
+  /**
+   * Base64 è§£ç 
+   *
+   * @param {string} str - Base64 ç¼–ç çš„å­—ç¬¦ä¸²
+   * @returns {string} è§£ç åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.base64Decode('SGVsbG8gV29ybGQ='); // "Hello World"
+   * ```
+   */
+  static base64Decode(str: string): string {
+    if (!str) {
+      return '';
+    }
+
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+    let i = 0;
+
+    str = str.replace(/[^A-Za-z0-9+/=]/g, '');
+
+    const bytes: number[] = [];
+
+    while (i < str.length) {
+      const enc1 = chars.indexOf(str.charAt(i++));
+      const enc2 = chars.indexOf(str.charAt(i++));
+      const enc3 = chars.indexOf(str.charAt(i++));
+      const enc4 = chars.indexOf(str.charAt(i++));
+
+      const chr1 = (enc1 << 2) | (enc2 >> 4);
+      const chr2 = ((enc2 & 15) << 4) | (enc3 >> 2);
+      const chr3 = ((enc3 & 3) << 6) | enc4;
+
+      bytes.push(chr1);
+      if (enc3 !== 64) {
+        bytes.push(chr2);
+      }
+      if (enc4 !== 64) {
+        bytes.push(chr3);
+      }
+    }
+
+    const textDecoder = new util.TextDecoder();
+    return textDecoder.decodeToString(new Uint8Array(bytes));
+  }
+
+  /**
+   * åˆ¤æ–­å­—ç¬¦ä¸²æ˜¯å¦ä¸ºç©ºæˆ–ä»…åŒ…å«ç©ºæ ¼
+   *
+   * @param {string} str - å¾…åˆ¤æ–­çš„å­—ç¬¦ä¸²
+   * @returns {boolean} æ˜¯å¦ä¸ºç©º
+   *
+   * @example
+  * ```
+   * StringUtils.isEmpty('');      // true
+   * StringUtils.isEmpty('   ');   // true
+   * StringUtils.isEmpty('hello'); // false
+   * ```
+   */
+  static isEmpty(str: string | null | undefined): boolean {
+    return !str || str.trim().length === 0;
+  }
+
+  /**
+   * åˆ¤æ–­å­—ç¬¦ä¸²æ˜¯å¦ä¸ä¸ºç©º
+   *
+   * @param {string} str - å¾…åˆ¤æ–­çš„å­—ç¬¦ä¸²
+   * @returns {boolean} æ˜¯å¦ä¸ä¸ºç©º
+   */
+  static isNotEmpty(str: string | null | undefined): boolean {
+    return !StringUtils.isEmpty(str);
+  }
+
+  /**
+   * å­—ç¬¦ä¸²æˆªå–å¹¶æ·»åŠ çœç•¥å·
+   * ç”¨äºæ ‡é¢˜ã€æè¿°ç­‰æ–‡æœ¬çš„æˆªæ–­æ˜¾ç¤º
+   *
+   * @param {string} str - åŸå§‹å­—ç¬¦ä¸²
+   * @param {number} maxLength - æœ€å¤§é•¿åº¦
+   * @param {string} suffix - çœç•¥å·åç¼€ (é»˜è®¤: "...")
+   * @returns {string} æˆªå–åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.truncate('è¿™æ˜¯ä¸€æ®µå¾ˆé•¿çš„æ–‡å­—', 5); // "è¿™æ˜¯ä¸€æ®µå¾ˆ..."
+   * ```
+   */
+  static truncate(str: string, maxLength: number, suffix: string = '...'): string {
+    if (!str || str.length <= maxLength) {
+      return str;
+    }
+    return str.substring(0, maxLength) + suffix;
+  }
+
+  /**
+   * ç§»é™¤ HTML æ ‡ç­¾
+   * ç”¨äºå¯Œæ–‡æœ¬å†…å®¹çš„çº¯æ–‡æœ¬æå–
+   *
+   * @param {string} html - HTML å­—ç¬¦ä¸²
+   * @returns {string} çº¯æ–‡æœ¬å†…å®¹
+   *
+   * @example
+  * ```
+   * StringUtils.stripHtml('<p>Hello</p>'); // "Hello"
+   * ```
+   */
+  static stripHtml(html: string): string {
+    if (!html) {
+      return '';
+    }
+    return html.replace(/<[^>]*>/g, '');
+  }
+
+  /**
+   * é¦–å­—æ¯å¤§å†™
+   *
+   * @param {string} str - åŸå§‹å­—ç¬¦ä¸²
+   * @returns {string} é¦–å­—æ¯å¤§å†™åçš„å­—ç¬¦ä¸²
+   *
+   * @example
+  * ```
+   * StringUtils.capitalize('hello'); // "Hello"
+   * ```
+   */
+  static capitalize(str: string): string {
+    if (!str) {
+      return '';
+    }
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+}
+ÔrF‘ª@ohos.utilÔrG—ªassertions¨external¢id¤meta±moduleSideEffectsªresolvedByµsyntheticNamedExportsAÃÙV hvigor_ignore_D:_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.util.d.tsÔrH‘¯hostModulesInfo‘Dª@ohos.util¬toolkit_coreÃªoh-resolveÂ‘ÔrI’§missing¦pluginÃ¦genAbcÂÔ  ÔrJ”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache‘ÔrK–¤type¥start£end«declarationªspecifiers¦source¶ExportNamedDeclarationÍ«ÍÌÔrL–¤type¥start£end¢idªsuperClass¤body°ClassDeclarationÍ²ÍÌÔrM”¤type¥start£end¤nameªIdentifierÍ¸ÍÃ«StringUtilsÀÔrN”¤type¥start£end¤body©ClassBodyÍÄÍÌœÔrO˜¤type¥start£end¦static¨computed£key¤kind¥value°MethodDefinitionÍÍPÃÂMªIdentifierÍÍ¬generateUUID¦methodÔrP™¤type¥start£end¢idªexpression©generator¥async¦params¤body²FunctionExpressionÍÍPÀÂÂÂN®BlockStatementÍÍP”ÔrQ•¤type¥start£end¬declarations¤kind³VariableDeclarationÍ&ÍG‘ÔrR•¤type¥start£end¢id¤init²VariableDeclaratorÍ,ÍFMªIdentifierÍ,Í1¥charsÔrS•¤type¥start£end¥value£raw§LiteralÍ4ÍF°0123456789abcdef²'0123456789abcdef'¥constQ³VariableDeclarationÍQÍ_‘R²VariableDeclaratorÍUÍ^MªIdentifierÍUÍY¤uuidS§LiteralÍ\Í^ ¢''£letÔrT—¤type¥start£end¤init¤test¦update¤body¬ForStatementÍiÍ3Q³VariableDeclarationÍnÍw‘R²VariableDeclaratorÍrÍwMªIdentifierÍrÍs¡iS§LiteralÍvÍw ¡0£letÔrU–¤type¥start£end¤left¨operator¥right°BinaryExpressionÍyÍMªIdentifierÍyÍz¡i¡<S§LiteralÍ}Í$¢36ÔrV–¤type¥start£end¨operator¦prefix¨argument°UpdateExpressionÍÍ„¢++ÂMªIdentifierÍÍ‚¡iN®BlockStatementÍ†Í3‘ÔrW–¤type¥start£end¤testªconsequent©alternate«IfStatementÍ•Í(U±LogicalExpressionÍ™ÍÄU±LogicalExpressionÍ™Í¸U±LogicalExpressionÍ™Í¬U°BinaryExpressionÍ™Í MªIdentifierÍ™Íš¡i£===S§LiteralÍŸÍ ¡8¢||U°BinaryExpressionÍ¤Í¬MªIdentifierÍ¤Í¥¡i£===S§LiteralÍªÍ¬¢13¢||U°BinaryExpressionÍ°Í¸MªIdentifierÍ°Í±¡i£===S§LiteralÍ¶Í¸¢18¢||U°BinaryExpressionÍ¼ÍÄMªIdentifierÍ¼Í½¡i£===S§LiteralÍÂÍÄ¢23N®BlockStatementÍÆÍô‘ÔrX”¤type¥start£endªexpression³ExpressionStatementÍÙÍåÔrY–¤type¥start£end¨operator¤left¥right´AssignmentExpressionÍÙÍä¢+=MªIdentifierÍÙÍİ¤uuidS§LiteralÍáÍä¡-£'-'W«IfStatementÍÍ(U°BinaryExpressionÍÍMªIdentifierÍÍ¡i£===S§LiteralÍÍ¢14N®BlockStatementÍÍC‘X³ExpressionStatementÍ(Í4Y´AssignmentExpressionÍ(Í3¢+=MªIdentifierÍ(Í,¤uuidS§LiteralÍ0Í3¡4£'4'W«IfStatementÍVÍ(U°BinaryExpressionÍZÍbMªIdentifierÍZÍ[¡i£===S§LiteralÍ`Íb¢19N®BlockStatementÍdÍ¾‘X³ExpressionStatementÍwÍ¯Y´AssignmentExpressionÍwÍ®¢+=MªIdentifierÍwÍ{¤uuidÔrZ–¤type¥start£end¦callee©arguments¨optional®CallExpressionÍÍ®Ôr[—¤type¥start£end¦object¨property¨computed¨optional°MemberExpressionÍÍ‹MªIdentifierÍÍ„¥charsMªIdentifierÍ…Í‹¦charAtÂÂ‘U°BinaryExpressionÍŒÍ­Z®CallExpressionÍŒÍ©[°MemberExpressionÍŒÍ–MªIdentifierÍŒÍ¤MathMªIdentifierÍ‘Í–¥floorÂÂ‘U°BinaryExpressionÍ—Í¨Z®CallExpressionÍ—Í¤[°MemberExpressionÍ—Í¢MªIdentifierÍ—Í›¤MathMªIdentifierÍœÍ¢¦randomÂÂÂ¡*S§LiteralÍ§Í¨¡4Â¡+S§LiteralÍ¬Í­¡8ÂN®BlockStatementÍÑÍ(‘X³ExpressionStatementÍäÍY´AssignmentExpressionÍäÍ¢+=MªIdentifierÍäÍè¤uuidZ®CallExpressionÍìÍ[°MemberExpressionÍìÍøMªIdentifierÍìÍñ¥charsMªIdentifierÍòÍø¦charAtÂÂ‘Z®CallExpressionÍùÍ[°MemberExpressionÍùÍMªIdentifierÍùÍı¤MathMªIdentifierÍşÍ¥floorÂÂ‘U°BinaryExpressionÍÍZ®CallExpressionÍÍ[°MemberExpressionÍÍMªIdentifierÍÍ¤MathMªIdentifierÍ	Í¦randomÂÂÂ¡*S§LiteralÍÍ¢16ÂÂÔr\”¤type¥start£end¨argument¯ReturnStatementÍ=ÍIMªIdentifierÍDÍH¤uuidO°MethodDefinitionÍqÍBÃÂMªIdentifierÍxÍ§isEmail¦methodP²FunctionExpressionÍÍBÀÂÂÂ‘MªIdentifierÍ€Í…¥emailN®BlockStatementÍ‡ÍB“W«IfStatementÍ’ÍÅV¯UnaryExpressionÍ–Íœ¡!ÃMªIdentifierÍ—Íœ¥emailN®BlockStatementÍÍÅ‘\¯ReturnStatementÍ­ÍºS§LiteralÍ´Í¹Â¥falseÀQ³VariableDeclarationÍÏÍ‘R²VariableDeclaratorÍÕÍMªIdentifierÍÕÍßªemailRegexÔr]–¤type¥start£end¥value£raw¥regex§LiteralÍâÍ’Ù.^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ Ù0/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/Ôr^’§pattern¥flagsÙ.^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ¥const\¯ReturnStatementÍÍ;Z®CallExpressionÍ$Í:[°MemberExpressionÍ$Í3MªIdentifierÍ$Í.ªemailRegexMªIdentifierÍ/Í3¤testÂÂ‘MªIdentifierÍ4Í9¥emailÂO°MethodDefinitionÍ	dÍ
+ÃÂMªIdentifierÍ	kÍ	r§isPhone¦methodP²FunctionExpressionÍ	rÍ
+ÀÂÂÂ‘MªIdentifierÍ	sÍ	x¥phoneN®BlockStatementÍ	zÍ
+“W«IfStatementÍ	…Í	¸V¯UnaryExpressionÍ	‰Í	¡!ÃMªIdentifierÍ	ŠÍ	¥phoneN®BlockStatementÍ	‘Í	¸‘\¯ReturnStatementÍ	 Í	­S§LiteralÍ	§Í	¬Â¥falseÀQ³VariableDeclarationÍ	ÂÍ	å‘R²VariableDeclaratorÍ	ÈÍ	äMªIdentifierÍ	ÈÍ	ÒªphoneRegex]§LiteralÍ	ÕÍ	ä’­^1[3-9]\d{9}$ ¯/^1[3-9]\d{9}$/^­^1[3-9]\d{9}$ ¥const\¯ReturnStatementÍ	ïÍ
+Z®CallExpressionÍ	öÍ
+[°MemberExpressionÍ	öÍ
+MªIdentifierÍ	öÍ
+ ªphoneRegexMªIdentifierÍ
+Í
+¤testÂÂ‘MªIdentifierÍ
+Í
+¥phoneÂO°MethodDefinitionÍÍÏÃÂMªIdentifierÍÍ&©maskPhone¦methodP²FunctionExpressionÍ&ÍÏÀÂÂÂ‘MªIdentifierÍ'Í,¥phoneN®BlockStatementÍ.ÍÏ’W«IfStatementÍ9ÍƒU±LogicalExpressionÍ=ÍZV¯UnaryExpressionÍ=ÍC¡!ÃMªIdentifierÍ>ÍC¥phone¢||U°BinaryExpressionÍGÍZ[°MemberExpressionÍGÍSMªIdentifierÍGÍL¥phoneMªIdentifierÍMÍS¦lengthÂÂ£!==S§LiteralÍXÍZ¢11N®BlockStatementÍ\Íƒ‘\¯ReturnStatementÍkÍxMªIdentifierÍrÍw¥phoneÀ\¯ReturnStatementÍÍÈU°BinaryExpressionÍ”ÍÇU°BinaryExpressionÍ”Í²Z®CallExpressionÍ”Í©[°MemberExpressionÍ”Í£MªIdentifierÍ”Í™¥phoneMªIdentifierÍšÍ£©substringÂÂ’S§LiteralÍ¤Í¥ ¡0S§LiteralÍ§Í¨¡3Â¡+S§LiteralÍ¬Í²¤****¦'****'¡+Z®CallExpressionÍµÍÇ[°MemberExpressionÍµÍÄMªIdentifierÍµÍº¥phoneMªIdentifierÍ»ÍÄ©substringÂÂ‘S§LiteralÍÅÍÆ¡7ÂO°MethodDefinitionÍÓÍYÃÂMªIdentifierÍÚÍã©maskEmail¦methodP²FunctionExpressionÍãÍYÀÂÂÂ‘MªIdentifierÍäÍé¥emailN®BlockStatementÍëÍY—W«IfStatementÍöÍAU±LogicalExpressionÍúÍV¯UnaryExpressionÍúÍ ¡!ÃMªIdentifierÍûÍ ¥email¢||V¯UnaryExpressionÍÍ¡!ÃZ®CallExpressionÍÍ[°MemberExpressionÍÍMªIdentifierÍÍ
+¥emailMªIdentifierÍÍ¨includesÂÂ‘S§LiteralÍÍ¡@£'@'ÂN®BlockStatementÍÍA‘\¯ReturnStatementÍ)Í6MªIdentifierÍ0Í5¥emailÀQ³VariableDeclarationÍKÍj‘R²VariableDeclaratorÍQÍiMªIdentifierÍQÍV¥partsZ®CallExpressionÍYÍi[°MemberExpressionÍYÍdMªIdentifierÍYÍ^¥emailMªIdentifierÍ_Íd¥splitÂÂ‘S§LiteralÍeÍh¡@£'@'Â¥constQ³VariableDeclarationÍtÍŠ‘R²VariableDeclaratorÍzÍ‰MªIdentifierÍzÍ~¤name[°MemberExpressionÍÍ‰MªIdentifierÍÍ†¥partsS§LiteralÍ‡Íˆ ¡0ÃÂ¥constQ³VariableDeclarationÍ”Í¬‘R²VariableDeclaratorÍšÍ«MªIdentifierÍšÍ ¦domain[°MemberExpressionÍ£Í«MªIdentifierÍ£Í¨¥partsS§LiteralÍ©Íª¡1ÃÂ¥constW«IfStatementÍ¶ÍóU°BinaryExpressionÍºÍÊ[°MemberExpressionÍºÍÅMªIdentifierÍºÍ¾¤nameMªIdentifierÍ¿ÍÅ¦lengthÂÂ¢<=S§LiteralÍÉÍÊ¡1N®BlockStatementÍÌÍó‘\¯ReturnStatementÍÛÍèMªIdentifierÍâÍç¥emailÀQ³VariableDeclarationÍıÍ'‘R²VariableDeclaratorÍÍ&MªIdentifierÍÍªmaskedNameU°BinaryExpressionÍÍ&Z®CallExpressionÍÍ[°MemberExpressionÍÍMªIdentifierÍÍ¤nameMªIdentifierÍÍ¦charAtÂÂ‘S§LiteralÍÍ ¡0Â¡+S§LiteralÍ!Í&£***¥'***'¥const\¯ReturnStatementÍ1ÍRÔr_•¤type¥start£end«expressions¦quasis¯TemplateLiteralÍ8ÍQ’MªIdentifierÍ;ÍEªmaskedNameMªIdentifierÍIÍO¦domain“Ôr`•¤type¥start£end¥value¤tail¯TemplateElementÍ9Í9Ôra’£raw¦cooked  Â`¯TemplateElementÍFÍGa¡@¡@Â`¯TemplateElementÍPÍPa  ÃO°MethodDefinitionÍQÍpÃÂMªIdentifierÍXÍd¬base64Encode¦methodP²FunctionExpressionÍdÍpÀÂÂÂ‘MªIdentifierÍeÍh£strN®BlockStatementÍjÍp˜W«IfStatementÍuÍ£V¯UnaryExpressionÍyÍ}¡!ÃMªIdentifierÍzÍ}£strN®BlockStatementÍÍ£‘\¯ReturnStatementÍÍ˜S§LiteralÍ•Í— ¢''ÀQ³VariableDeclarationÍ­Íÿ‘R²VariableDeclaratorÍ³ÍşMªIdentifierÍ³Í¸¥charsS§LiteralÍ»ÍşÙAABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=ÙC'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='¥constQ³VariableDeclarationÍ	Í‘R²VariableDeclaratorÍÍMªIdentifierÍÍ¦outputS§LiteralÍÍ ¢''£letQ³VariableDeclarationÍ#Í-‘R²VariableDeclaratorÍ'Í,MªIdentifierÍ'Í(¡iS§LiteralÍ+Í, ¡0£letQ³VariableDeclarationÍ7Íb‘R²VariableDeclaratorÍ=ÍaMªIdentifierÍ=ÍH«textEncoderÔrb•¤type¥start£end¦callee©arguments­NewExpressionÍKÍa[°MemberExpressionÍOÍ_MªIdentifierÍOÍS¤utilMªIdentifierÍTÍ_«TextEncoderÂÂ¥constQ³VariableDeclarationÍlÍ–‘R²VariableDeclaratorÍrÍ•MªIdentifierÍrÍw¥bytesZ®CallExpressionÍzÍ•[°MemberExpressionÍzÍMªIdentifierÍzÍ…«textEncoderMªIdentifierÍ†ÍªencodeIntoÂÂ‘MªIdentifierÍ‘Í”£strÂ¥constÔrc•¤type¥start£end¤test¤body®WhileStatementÍ ÍQU°BinaryExpressionÍ§Í·MªIdentifierÍ§Í¨¡i¡<[°MemberExpressionÍ«Í·MªIdentifierÍ«Í°¥bytesMªIdentifierÍ±Í·¦lengthÂÂN®BlockStatementÍ¹ÍQ™Q³VariableDeclarationÍÈÍà‘R²VariableDeclaratorÍÎÍßMªIdentifierÍÎÍÒ¤chr1[°MemberExpressionÍÕÍßMªIdentifierÍÕÍÚ¥bytesV°UpdateExpressionÍÛÍŞ¢++ÂMªIdentifierÍÛÍÜ¡iÃÂ¥constQ³VariableDeclarationÍîÍ&‘R²VariableDeclaratorÍôÍ%MªIdentifierÍôÍø¤chr2WµConditionalExpressionÍûÍ%U°BinaryExpressionÍûÍMªIdentifierÍûÍü¡i¡<[°MemberExpressionÍÿÍMªIdentifierÍÿÍ¥bytesMªIdentifierÍÍ¦lengthÂÂ[°MemberExpressionÍÍMªIdentifierÍÍ¥bytesV°UpdateExpressionÍÍ¢++ÂMªIdentifierÍÍ¡iÃÂ[°MemberExpressionÍÍ%MªIdentifierÍÍ!¦NumberMªIdentifierÍ"Í%£NaNÂÂ¥constQ³VariableDeclarationÍ4Íl‘R²VariableDeclaratorÍ:ÍkMªIdentifierÍ:Í>¤chr3WµConditionalExpressionÍAÍkU°BinaryExpressionÍAÍQMªIdentifierÍAÍB¡i¡<[°MemberExpressionÍEÍQMªIdentifierÍEÍJ¥bytesMªIdentifierÍKÍQ¦lengthÂÂ[°MemberExpressionÍTÍ^MªIdentifierÍTÍY¥bytesV°UpdateExpressionÍZÍ]¢++ÂMªIdentifierÍZÍ[¡iÃÂ[°MemberExpressionÍaÍkMªIdentifierÍaÍg¦NumberMªIdentifierÍhÍk£NaNÂÂ¥constQ³VariableDeclarationÍzÍ‘‘R²VariableDeclaratorÍ€ÍMªIdentifierÍ€Í„¤enc1U°BinaryExpressionÍ‡ÍMªIdentifierÍ‡Í‹¤chr1¢>>S§LiteralÍÍ¡2¥constQ³VariableDeclarationÍŸÍÌ‘R²VariableDeclaratorÍ¥ÍËMªIdentifierÍ¥Í©¤enc2U°BinaryExpressionÍ¬ÍËU°BinaryExpressionÍ­Í¼U°BinaryExpressionÍ®Í¶MªIdentifierÍ®Í²¤chr1¡&S§LiteralÍµÍ¶¡3¢<<S§LiteralÍ»Í¼¡4¡|U°BinaryExpressionÍÁÍÊMªIdentifierÍÁÍÅ¤chr2¢>>S§LiteralÍÉÍÊ¡4¥constQ³VariableDeclarationÍÚÍ‘R²VariableDeclaratorÍŞÍMªIdentifierÍŞÍâ¤enc3U°BinaryExpressionÍåÍU°BinaryExpressionÍæÍöU°BinaryExpressionÍçÍğMªIdentifierÍçÍë¤chr2¡&S§LiteralÍîÍğ¢15¢<<S§LiteralÍõÍö¡2¡|U°BinaryExpressionÍûÍMªIdentifierÍûÍÿ¤chr3¢>>S§LiteralÍÍ¡6£letQ³VariableDeclarationÍÍ)‘R²VariableDeclaratorÍÍ(MªIdentifierÍÍ¤enc4U°BinaryExpressionÍÍ(MªIdentifierÍÍ#¤chr3¡&S§LiteralÍ&Í(?¢63£letW«IfStatementÍ7ÍËZ®CallExpressionÍ;ÍFMªIdentifierÍ;Í@¥isNaN‘MªIdentifierÍAÍE¤chr2ÂN®BlockStatementÍHÍ{‘X³ExpressionStatementÍ[ÍlY´AssignmentExpressionÍ[Ík¡=MªIdentifierÍ[Í_¤enc3Y´AssignmentExpressionÍbÍk¡=MªIdentifierÍbÍf¤enc4S§LiteralÍiÍkÌ@¢64W«IfStatementÍÍËZ®CallExpressionÍ’ÍMªIdentifierÍ’Í—¥isNaN‘MªIdentifierÍ˜Íœ¤chr3ÂN®BlockStatementÍŸÍË‘X³ExpressionStatementÍ²Í¼Y´AssignmentExpressionÍ²Í»¡=MªIdentifierÍ²Í¶¤enc4S§LiteralÍ¹Í»Ì@¢64ÀX³ExpressionStatementÍÙÍFY´AssignmentExpressionÍÙÍE¢+=MªIdentifierÍÙÍß¦outputU°BinaryExpressionÍãÍEU°BinaryExpressionÍãÍ0U°BinaryExpressionÍãÍ
+Z®CallExpressionÍãÍõ[°MemberExpressionÍãÍïMªIdentifierÍãÍè¥charsMªIdentifierÍéÍï¦charAtÂÂ‘MªIdentifierÍğÍô¤enc1Â¡+Z®CallExpressionÍøÍ
+[°MemberExpressionÍøÍMªIdentifierÍøÍı¥charsMªIdentifierÍşÍ¦charAtÂÂ‘MªIdentifierÍÍ	¤enc2Â¡+Z®CallExpressionÍÍ0[°MemberExpressionÍÍ*MªIdentifierÍÍ#¥charsMªIdentifierÍ$Í*¦charAtÂÂ‘MªIdentifierÍ+Í/¤enc3Â¡+Z®CallExpressionÍ3ÍE[°MemberExpressionÍ3Í?MªIdentifierÍ3Í8¥charsMªIdentifierÍ9Í?¦charAtÂÂ‘MªIdentifierÍ@ÍD¤enc4Â\¯ReturnStatementÍ[ÍiMªIdentifierÍbÍh¦outputO°MethodDefinitionÍgÍtÃÂMªIdentifierÍnÍz¬base64Decode¦methodP²FunctionExpressionÍzÍtÀÂÂÂ‘MªIdentifierÍ{Í~£strN®BlockStatementÍ€Ít˜W«IfStatementÍ‹Í¹V¯UnaryExpressionÍÍ“¡!ÃMªIdentifierÍÍ“£strN®BlockStatementÍ•Í¹‘\¯ReturnStatementÍ¤Í®S§LiteralÍ«Í­ ¢''ÀQ³VariableDeclarationÍÃÍ‘R²VariableDeclaratorÍÉÍMªIdentifierÍÉÍÎ¥charsS§LiteralÍÑÍÙAABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=ÙC'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='¥constQ³VariableDeclarationÍÍ)‘R²VariableDeclaratorÍ#Í(MªIdentifierÍ#Í$¡iS§LiteralÍ'Í( ¡0£letX³ExpressionStatementÍ3Í]Y´AssignmentExpressionÍ3Í\¡=MªIdentifierÍ3Í6£strZ®CallExpressionÍ9Í\[°MemberExpressionÍ9ÍDMªIdentifierÍ9Í<£strMªIdentifierÍ=ÍD§replaceÂÂ’]§LiteralÍEÍW’¯[^A-Za-z0-9+/=]¡g²/[^A-Za-z0-9+/=]/g^¯[^A-Za-z0-9+/=]¡gS§LiteralÍYÍ[ ¢''ÂQ³VariableDeclarationÍgÍx‘R²VariableDeclaratorÍmÍwMªIdentifierÍmÍr¥bytesÔrd”¤type¥start£end¨elements¯ArrayExpressionÍuÍw¥constc®WhileStatementÍ‚ÍõU°BinaryExpressionÍ‰Í—MªIdentifierÍ‰ÍŠ¡i¡<[°MemberExpressionÍÍ—MªIdentifierÍÍ£strMªIdentifierÍ‘Í—¦lengthÂÂN®BlockStatementÍ™ÍõšQ³VariableDeclarationÍ¨ÍÔ‘R²VariableDeclaratorÍ®ÍÓMªIdentifierÍ®Í²¤enc1Z®CallExpressionÍµÍÓ[°MemberExpressionÍµÍÂMªIdentifierÍµÍº¥charsMªIdentifierÍ»ÍÂ§indexOfÂÂ‘Z®CallExpressionÍÃÍÒ[°MemberExpressionÍÃÍÍMªIdentifierÍÃÍÆ£strMªIdentifierÍÇÍÍ¦charAtÂÂ‘V°UpdateExpressionÍÎÍÑ¢++ÂMªIdentifierÍÎÍÏ¡iÂÂ¥constQ³VariableDeclarationÍâÍ‘R²VariableDeclaratorÍèÍMªIdentifierÍèÍì¤enc2Z®CallExpressionÍïÍ[°MemberExpressionÍïÍüMªIdentifierÍïÍô¥charsMªIdentifierÍõÍü§indexOfÂÂ‘Z®CallExpressionÍıÍ[°MemberExpressionÍıÍMªIdentifierÍıÍ £strMªIdentifierÍÍ¦charAtÂÂ‘V°UpdateExpressionÍÍ¢++ÂMªIdentifierÍÍ	¡iÂÂ¥constQ³VariableDeclarationÍÍH‘R²VariableDeclaratorÍ"ÍGMªIdentifierÍ"Í&¤enc3Z®CallExpressionÍ)ÍG[°MemberExpressionÍ)Í6MªIdentifierÍ)Í.¥charsMªIdentifierÍ/Í6§indexOfÂÂ‘Z®CallExpressionÍ7ÍF[°MemberExpressionÍ7ÍAMªIdentifierÍ7Í:£strMªIdentifierÍ;ÍA¦charAtÂÂ‘V°UpdateExpressionÍBÍE¢++ÂMªIdentifierÍBÍC¡iÂÂ¥constQ³VariableDeclarationÍVÍ‚‘R²VariableDeclaratorÍ\ÍMªIdentifierÍ\Í`¤enc4Z®CallExpressionÍcÍ[°MemberExpressionÍcÍpMªIdentifierÍcÍh¥charsMªIdentifierÍiÍp§indexOfÂÂ‘Z®CallExpressionÍqÍ€[°MemberExpressionÍqÍ{MªIdentifierÍqÍt£strMªIdentifierÍuÍ{¦charAtÂÂ‘V°UpdateExpressionÍ|Í¢++ÂMªIdentifierÍ|Í}¡iÂÂ¥constQ³VariableDeclarationÍÍ·‘R²VariableDeclaratorÍ–Í¶MªIdentifierÍ–Íš¤chr1U°BinaryExpressionÍÍ¶U°BinaryExpressionÍÍ§MªIdentifierÍÍ¢¤enc1¢<<S§LiteralÍ¦Í§¡2¡|U°BinaryExpressionÍ¬ÍµMªIdentifierÍ¬Í°¤enc2¢>>S§LiteralÍ´Íµ¡4¥constQ³VariableDeclarationÍÅÍó‘R²VariableDeclaratorÍËÍòMªIdentifierÍËÍÏ¤chr2U°BinaryExpressionÍÒÍòU°BinaryExpressionÍÓÍãU°BinaryExpressionÍÔÍİMªIdentifierÍÔÍØ¤enc2¡&S§LiteralÍÛÍİ¢15¢<<S§LiteralÍâÍã¡4¡|U°BinaryExpressionÍèÍñMªIdentifierÍèÍì¤enc3¢>>S§LiteralÍğÍñ¡2¥constQ³VariableDeclarationÍÍ'‘R²VariableDeclaratorÍÍ&MªIdentifierÍÍ¤chr3U°BinaryExpressionÍÍ&U°BinaryExpressionÍÍU°BinaryExpressionÍÍMªIdentifierÍÍ¤enc3¡&S§LiteralÍÍ¡3¢<<S§LiteralÍÍ¡6¡|MªIdentifierÍ"Í&¤enc4¥constX³ExpressionStatementÍ5ÍFZ®CallExpressionÍ5ÍE[°MemberExpressionÍ5Í?MªIdentifierÍ5Í:¥bytesMªIdentifierÍ;Í?¤pushÂÂ‘MªIdentifierÍ@ÍD¤chr1ÂW«IfStatementÍTÍ˜U°BinaryExpressionÍXÍcMªIdentifierÍXÍ\¤enc3£!==S§LiteralÍaÍcÌ@¢64N®BlockStatementÍeÍ˜‘X³ExpressionStatementÍxÍ‰Z®CallExpressionÍxÍˆ[°MemberExpressionÍxÍ‚MªIdentifierÍxÍ}¥bytesMªIdentifierÍ~Í‚¤pushÂÂ‘MªIdentifierÍƒÍ‡¤chr2ÂÀW«IfStatementÍ¦ÍêU°BinaryExpressionÍªÍµMªIdentifierÍªÍ®¤enc4£!==S§LiteralÍ³ÍµÌ@¢64N®BlockStatementÍ·Íê‘X³ExpressionStatementÍÊÍÛZ®CallExpressionÍÊÍÚ[°MemberExpressionÍÊÍÔMªIdentifierÍÊÍÏ¥bytesMªIdentifierÍĞÍÔ¤pushÂÂ‘MªIdentifierÍÕÍÙ¤chr3ÂÀQ³VariableDeclarationÍÿÍ*‘R²VariableDeclaratorÍÍ)MªIdentifierÍÍ«textDecoderb­NewExpressionÍÍ)[°MemberExpressionÍÍ'MªIdentifierÍÍ¤utilMªIdentifierÍÍ'«TextDecoderÂÂ¥const\¯ReturnStatementÍ4ÍmZ®CallExpressionÍ;Íl[°MemberExpressionÍ;ÍUMªIdentifierÍ;ÍF«textDecoderMªIdentifierÍGÍU®decodeToStringÂÂ‘b­NewExpressionÍVÍkMªIdentifierÍZÍdªUint8Array‘MªIdentifierÍeÍj¥bytesÂO°MethodDefinitionÍ­ÍúÃÂMªIdentifierÍ´Í»§isEmpty¦methodP²FunctionExpressionÍ»ÍúÀÂÂÂ‘MªIdentifierÍ¼Í¿£strN®BlockStatementÍÁÍú‘\¯ReturnStatementÍÌÍóU±LogicalExpressionÍÓÍòV¯UnaryExpressionÍÓÍ×¡!ÃMªIdentifierÍÔÍ×£str¢||U°BinaryExpressionÍÛÍò[°MemberExpressionÍÛÍìZ®CallExpressionÍÛÍå[°MemberExpressionÍÛÍãMªIdentifierÍÛÍŞ£strMªIdentifierÍßÍã¤trimÂÂÂMªIdentifierÍæÍì¦lengthÂÂ£===S§LiteralÍñÍò ¡0O°MethodDefinitionÍtÍ¾ÃÂMªIdentifierÍ{Í…ªisNotEmpty¦methodP²FunctionExpressionÍ…Í¾ÀÂÂÂ‘MªIdentifierÍ†Í‰£strN®BlockStatementÍ‹Í¾‘\¯ReturnStatementÍ–Í·V¯UnaryExpressionÍÍ¶¡!ÃZ®CallExpressionÍÍ¶[°MemberExpressionÍÍ±MªIdentifierÍÍ©«StringUtilsMªIdentifierÍªÍ±§isEmptyÂÂ‘MªIdentifierÍ²Íµ£strÂO°MethodDefinitionÍÍÚÃÂMªIdentifierÍÍ'¨truncate¦methodP²FunctionExpressionÍ'ÍÚÀÂÂÂ“MªIdentifierÍ(Í+£strMªIdentifierÍ-Í6©maxLengthÔre•¤type¥start£end¤left¥right±AssignmentPatternÍ8ÍFMªIdentifierÍ8Í>¦suffixS§LiteralÍAÍF£...¥'...'N®BlockStatementÍHÍÚ’W«IfStatementÍSÍU±LogicalExpressionÍWÍvV¯UnaryExpressionÍWÍ[¡!ÃMªIdentifierÍXÍ[£str¢||U°BinaryExpressionÍ_Ív[°MemberExpressionÍ_ÍiMªIdentifierÍ_Íb£strMªIdentifierÍcÍi¦lengthÂÂ¢<=MªIdentifierÍmÍv©maxLengthN®BlockStatementÍxÍ‘\¯ReturnStatementÍ‡Í’MªIdentifierÍÍ‘£strÀ\¯ReturnStatementÍ§ÍÓU°BinaryExpressionÍ®ÍÒZ®CallExpressionÍ®ÍÉ[°MemberExpressionÍ®Í»MªIdentifierÍ®Í±£strMªIdentifierÍ²Í»©substringÂÂ’S§LiteralÍ¼Í½ ¡0MªIdentifierÍ¿ÍÈ©maxLengthÂ¡+MªIdentifierÍÌÍÒ¦suffixO°MethodDefinitionÍÕÍ[ÃÂMªIdentifierÍÜÍå©stripHtml¦methodP²FunctionExpressionÍåÍ[ÀÂÂÂ‘MªIdentifierÍæÍê¤htmlN®BlockStatementÍìÍ[’W«IfStatementÍ÷Í&V¯UnaryExpressionÍûÍ ¡!ÃMªIdentifierÍüÍ ¤htmlN®BlockStatementÍÍ&‘\¯ReturnStatementÍÍS§LiteralÍÍ ¢''À\¯ReturnStatementÍ0ÍTZ®CallExpressionÍ7ÍS[°MemberExpressionÍ7ÍCMªIdentifierÍ7Í;¤htmlMªIdentifierÍ<ÍC§replaceÂÂ’]§LiteralÍDÍN’§<[^>]*>¡gª/<[^>]*>/g^§<[^>]*>¡gS§LiteralÍPÍR ¢''ÂO°MethodDefinitionÍ6ÍÉÃÂMªIdentifierÍ=ÍGªcapitalize¦methodP²FunctionExpressionÍGÍÉÀÂÂÂ‘MªIdentifierÍHÍK£strN®BlockStatementÍMÍÉ’W«IfStatementÍXÍ†V¯UnaryExpressionÍ\Í`¡!ÃMªIdentifierÍ]Í`£strN®BlockStatementÍbÍ†‘\¯ReturnStatementÍqÍ{S§LiteralÍxÍz ¢''À\¯ReturnStatementÍÍÂU°BinaryExpressionÍ—ÍÁZ®CallExpressionÍ—Í²[°MemberExpressionÍ—Í°Z®CallExpressionÍ—Í¤[°MemberExpressionÍ—Í¡MªIdentifierÍ—Íš£strMªIdentifierÍ›Í¡¦charAtÂÂ‘S§LiteralÍ¢Í£ ¡0ÂMªIdentifierÍ¥Í°«toUpperCaseÂÂÂ¡+Z®CallExpressionÍµÍÁ[°MemberExpressionÍµÍ¾MªIdentifierÍµÍ¸£strMªIdentifierÍ¹Í¾¥sliceÂÂ‘S§LiteralÍ¿ÍÀ¡1ÂÀ‘Ôrf•¤type¥start£endªspecifiers¦source±ImportDeclarationÍÍ/‘Ôrg”¤type¥start£end¥local¶ImportDefaultSpecifierÍÍMªIdentifierÍÍ¤utilS§LiteralÍ"Í.ª@ohos.util¬'@ohos.util'
